@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find Rides &amp; Requests — SahYatra</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <img src="figma/sahyatra-logo.svg" alt="SahYatra — Employee Carpooling" class="brand-logo" />
+      </a>
+
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a href="index.html#overview">Overview</a>
+        <a href="routes.html">Routes</a>
+        <a href="rides.html" class="is-active">Find Rides</a>
+        <a href="offer-ride.html">Offer Ride</a>
+        <a href="profile.html">Profile</a>
+        <a href="index.html#login" class="nav-cta">Sign Out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Summary Band -->
+    <section class="profile-hero">
+      <div class="container">
+        <div class="profile-summary-card">
+          <div class="profile-identity">
+            <div class="avatar-circle">NP</div>
+            <div>
+              <p class="hero-kicker">Module 03 &bull; Commuter Ride Booking</p>
+              <h1>Find Rides &amp; Manage Requests</h1>
+              <p class="profile-meta">
+                Nisha Pandey (EMP-1024) &bull; Request seats, confirm pickups, and rate completed trips.
+              </p>
+              <div class="badge-row">
+                <a href="offer-ride.html" class="badge badge-dark">Switch to Driver View &rarr;</a>
+                <span class="badge badge-cyan">Dual Confirmation Enabled</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-stats">
+            <div class="stat-pill">
+              <strong id="available-rides-count">3</strong>
+              <span>Available Rides</span>
+            </div>
+            <div class="stat-pill">
+              <strong id="my-requests-count">2</strong>
+              <span>Active Requests</span>
+            </div>
+            <div class="stat-pill">
+              <strong id="feedback-count">1</strong>
+              <span>Submitted Reviews</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workspace -->
+    <section class="page-band">
+      <div class="container profile-grid">
+        <!-- Left Column: Available Rides -->
+        <div class="profile-stack">
+          <article class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Available Rides</h2>
+                <p>Filter open rides by corridor or vehicle type and send a seat request.</p>
+              </div>
+              <span class="badge badge-cyan">Live Pool</span>
+            </div>
+
+            <div class="filter-bar">
+              <div class="field">
+                <label for="ride-search">Search Route / Driver</label>
+                <input
+                  type="search"
+                  id="ride-search"
+                  placeholder="e.g., Kothrud, Hinjewadi, Vaibhav"
+                />
+              </div>
+
+              <div class="field">
+                <label for="filter-vehicle">Vehicle Type</label>
+                <select id="filter-vehicle">
+                  <option value="all" selected>All Vehicles</option>
+                  <option value="Two-Wheeler">Two-Wheeler</option>
+                  <option value="Four-Wheeler">Four-Wheeler</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="filter-date">Departure Date</label>
+                <input type="date" id="filter-date" />
+              </div>
+            </div>
+
+            <div class="status-banner" id="booking-status" role="status" aria-live="polite"></div>
+
+            <div class="item-stack" id="available-rides-list">
+              <div
+                class="data-card ride-item"
+                data-ride-id="R-101"
+                data-driver="Vaibhav Patil"
+                data-vehicle="Four-Wheeler"
+                data-route="Kothrud Stand to Hinjewadi Phase 2"
+                data-date="2026-12-04"
+                data-time="08:50 AM"
+                data-seats="3"
+              >
+                <div class="data-card-top">
+                  <div>
+                    <h3>Kothrud Stand &rarr; Hinjewadi Phase 2</h3>
+                    <p class="data-meta">
+                      Driver: Vaibhav Patil &bull; Honda City ZX (Four-Wheeler)
+                    </p>
+                    <p class="data-sub">
+                      2026-12-04 &bull; 08:50 AM &bull; <strong class="seat-text">3 seats</strong> left
+                    </p>
+                  </div>
+                  <span class="badge badge-cyan">Scheduled</span>
+                </div>
+
+                <form class="inline-request-form request-ride-form">
+                  <input
+                    type="text"
+                    name="pickup_point"
+                    placeholder="Enter pickup point (e.g., Paud Phata)"
+                    maxlength="255"
+                    required
+                  />
+                  <button type="submit" class="btn btn-sm btn-black">Request Seat</button>
+                </form>
+              </div>
+
+              <div
+                class="data-card ride-item"
+                data-ride-id="R-102"
+                data-driver="Rohan Kulkarni"
+                data-vehicle="Two-Wheeler"
+                data-route="Karve Statue to Hinjewadi Phase 2"
+                data-date="2026-12-04"
+                data-time="09:05 AM"
+                data-seats="1"
+              >
+                <div class="data-card-top">
+                  <div>
+                    <h3>Karve Statue &rarr; Hinjewadi Phase 2</h3>
+                    <p class="data-meta">
+                      Driver: Rohan Kulkarni &bull; Honda Activa 6G (Two-Wheeler)
+                    </p>
+                    <p class="data-sub">
+                      2026-12-04 &bull; 09:05 AM &bull; <strong class="seat-text">1 seat</strong> left
+                    </p>
+                  </div>
+                  <span class="badge badge-cyan">Scheduled</span>
+                </div>
+
+                <form class="inline-request-form request-ride-form">
+                  <input
+                    type="text"
+                    name="pickup_point"
+                    placeholder="Enter pickup point (e.g., Vanaz Corner)"
+                    maxlength="255"
+                    required
+                  />
+                  <button type="submit" class="btn btn-sm btn-black">Request Seat</button>
+                </form>
+              </div>
+
+              <div
+                class="data-card ride-item"
+                data-ride-id="R-103"
+                data-driver="Sneha Joshi"
+                data-vehicle="Four-Wheeler"
+                data-route="Bavdhan Chowk to Magarpatta City"
+                data-date="2026-12-05"
+                data-time="09:15 AM"
+                data-seats="2"
+              >
+                <div class="data-card-top">
+                  <div>
+                    <h3>Bavdhan Chowk &rarr; Magarpatta City</h3>
+                    <p class="data-meta">
+                      Driver: Sneha Joshi &bull; Maruti Baleno (Four-Wheeler)
+                    </p>
+                    <p class="data-sub">
+                      2026-12-05 &bull; 09:15 AM &bull; <strong class="seat-text">2 seats</strong> left
+                    </p>
+                  </div>
+                  <span class="badge badge-cyan">Scheduled</span>
+                </div>
+
+                <form class="inline-request-form request-ride-form">
+                  <input
+                    type="text"
+                    name="pickup_point"
+                    placeholder="Enter pickup point (e.g., Chandni Chowk)"
+                    maxlength="255"
+                    required
+                  />
+                  <button type="submit" class="btn btn-sm btn-black">Request Seat</button>
+                </form>
+              </div>
+            </div>
+
+            <div class="empty-note" id="no-rides-note" hidden>
+              No scheduled rides match your current filters.
+            </div>
+          </article>
+        </div>
+
+        <!-- Right Column: My Requests & Post-Ride Feedback -->
+        <div class="profile-stack">
+          <article class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>My Ride Requests</h2>
+                <p>Track driver approval, confirm rides, or cancel pending requests.</p>
+              </div>
+              <span class="badge badge-dark">Dual Verify</span>
+            </div>
+
+            <div class="item-stack" id="my-requests-list">
+              <div class="data-card" data-req-status="Accepted">
+                <div class="data-card-top">
+                  <div>
+                    <h3>Kothrud Stand &rarr; Hinjewadi Phase 2</h3>
+                    <p class="data-meta">
+                      Driver: Vaibhav Patil &bull; Pickup: Paud Phata &bull; 2026-12-04, 08:50 AM
+                    </p>
+                    <p class="data-sub confirm-state">
+                      Driver Confirmed: Yes &bull; Commuter Confirmed: No
+                    </p>
+                  </div>
+                  <span class="badge badge-cyan status-badge">Accepted</span>
+                </div>
+                <div class="data-actions">
+                  <button type="button" class="btn btn-sm btn-cyan confirm-req-btn">
+                    Confirm Ride
+                  </button>
+                  <button type="button" class="btn btn-sm btn-danger-soft cancel-req-btn">
+                    Cancel Request
+                  </button>
+                </div>
+              </div>
+
+              <div class="data-card" data-req-status="Pending">
+                <div class="data-card-top">
+                  <div>
+                    <h3>Karve Statue &rarr; Hinjewadi Phase 2</h3>
+                    <p class="data-meta">
+                      Driver: Rohan Kulkarni &bull; Pickup: Vanaz Corner &bull; 2026-12-04, 09:05 AM
+                    </p>
+                    <p class="data-sub confirm-state">
+                      Driver Confirmed: Pending &bull; Commuter Confirmed: No
+                    </p>
+                  </div>
+                  <span class="badge badge-warn status-badge">Pending</span>
+                </div>
+                <div class="data-actions">
+                  <button type="button" class="btn btn-sm btn-danger-soft cancel-req-btn">
+                    Cancel Request
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Post-Ride Feedback (`feedback` table) -->
+          <article class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Post-Ride Rating &amp; Feedback</h2>
+                <p>Rate completed carpool trips (1–5 stars) to build workplace trust.</p>
+              </div>
+              <span class="badge badge-soft">Completed Trips</span>
+            </div>
+
+            <form class="login-form" id="feedback-form" action="#" method="post">
+              <div class="status-banner" id="feedback-status" role="status" aria-live="polite"></div>
+
+              <div class="field">
+                <label for="completed-ride-select">Completed Ride <span class="req">*</span></label>
+                <select id="completed-ride-select" name="request_id" required>
+                  <option value="">Select completed ride</option>
+                  <option value="REQ-089 | Vaibhav Patil (2026-12-01)">
+                    REQ-089 &mdash; Vaibhav Patil (Kothrud &rarr; Hinjewadi, 2026-12-01)
+                  </option>
+                  <option value="REQ-084 | Sneha Joshi (2026-11-28)">
+                    REQ-084 &mdash; Sneha Joshi (Bavdhan &rarr; Hinjewadi, 2026-11-28)
+                  </option>
+                </select>
+                <span class="hint">Only confirmed and completed trips are eligible for rating.</span>
+              </div>
+
+              <div class="field">
+                <label>Rating Score (1–5) <span class="req">*</span></label>
+                <div class="rating-stars">
+                  <label class="star-pill">
+                    <input type="radio" name="rating_score" value="5" checked required />
+                    <span>5 ★ Excellent</span>
+                  </label>
+                  <label class="star-pill">
+                    <input type="radio" name="rating_score" value="4" />
+                    <span>4 ★ Good</span>
+                  </label>
+                  <label class="star-pill">
+                    <input type="radio" name="rating_score" value="3" />
+                    <span>3 ★ Fair</span>
+                  </label>
+                  <label class="star-pill">
+                    <input type="radio" name="rating_score" value="2" />
+                    <span>2 ★ Poor</span>
+                  </label>
+                  <label class="star-pill">
+                    <input type="radio" name="rating_score" value="1" />
+                    <span>1 ★ Issue</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="feedback-comments">Comments</label>
+                <textarea
+                  id="feedback-comments"
+                  name="comments"
+                  placeholder="Punctual pickup, smooth commute, polite coordination..."
+                ></textarea>
+                <span class="hint">Optional qualitative feedback visible to admins and participants.</span>
+              </div>
+
+              <button type="submit" class="btn btn-cyan btn-full">Submit Ride Feedback</button>
+            </form>
+
+            <div class="item-stack" id="feedback-history" style="margin-top: 1.5rem;">
+              <div class="data-card">
+                <div class="data-card-top">
+                  <div>
+                    <h3>REQ-084 &bull; Sneha Joshi</h3>
+                    <p class="data-meta">On-time pickup at Bavdhan Chowk and comfortable ride.</p>
+                  </div>
+                  <span class="badge badge-cyan">5 ★</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <p><strong>SahYatra</strong> — Employee Route Matching &amp; Carpooling System</p>
+      <p class="footer-meta">Innovator Group (Group 76) &bull; MES IMCC, Pune</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const searchInput = document.getElementById('ride-search');
+      const vehicleSelect = document.getElementById('filter-vehicle');
+      const dateInput = document.getElementById('filter-date');
+      const rideItems = Array.from(document.querySelectorAll('.ride-item'));
+      const noRidesNote = document.getElementById('no-rides-note');
+      const availableRidesCount = document.getElementById('available-rides-count');
+      const bookingStatus = document.getElementById('booking-status');
+      const myRequestsList = document.getElementById('my-requests-list');
+      const myRequestsCount = document.getElementById('my-requests-count');
+
+      function updateRequestCount() {
+        const active = Array.from(myRequestsList.querySelectorAll('.data-card')).filter(function (c) {
+          return c.dataset.reqStatus !== 'Cancelled' && c.dataset.reqStatus !== 'Rejected';
+        }).length;
+        myRequestsCount.textContent = String(active);
+      }
+
+      function applyFilters() {
+        const query = searchInput.value.trim().toLowerCase();
+        const vehicle = vehicleSelect.value;
+        const date = dateInput.value;
+        let visibleCount = 0;
+
+        rideItems.forEach(function (card) {
+          const text = (card.dataset.driver + ' ' + card.dataset.route).toLowerCase();
+          const matchesQuery = !query || text.includes(query);
+          const matchesVehicle = vehicle === 'all' || card.dataset.vehicle === vehicle;
+          const matchesDate = !date || card.dataset.date === date;
+          const show = matchesQuery && matchesVehicle && matchesDate;
+          card.hidden = !show;
+          if (show) {
+            visibleCount += 1;
+          }
+        });
+
+        availableRidesCount.textContent = String(visibleCount);
+        noRidesNote.hidden = visibleCount > 0;
+      }
+
+      searchInput.addEventListener('input', applyFilters);
+      vehicleSelect.addEventListener('change', applyFilters);
+      dateInput.addEventListener('change', applyFilters);
+
+      // Submit seat request
+      document.querySelectorAll('.request-ride-form').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+          const card = form.closest('.ride-item');
+          const pickupInput = form.querySelector('input[name="pickup_point"]');
+          const pickup = pickupInput.value.trim();
+          const seatsLeft = Number(card.dataset.seats);
+
+          if (!pickup || seatsLeft <= 0) {
+            return;
+          }
+
+          const newSeats = seatsLeft - 1;
+          card.dataset.seats = String(newSeats);
+          card.querySelector('.seat-text').textContent =
+            newSeats + (newSeats === 1 ? ' seat' : ' seats');
+          if (newSeats === 0) {
+            form.querySelector('button').disabled = true;
+            form.querySelector('button').textContent = 'Full';
+          }
+
+          const reqCard = document.createElement('div');
+          reqCard.className = 'data-card';
+          reqCard.dataset.reqStatus = 'Pending';
+
+          const top = document.createElement('div');
+          top.className = 'data-card-top';
+
+          const info = document.createElement('div');
+          const title = document.createElement('h3');
+          title.textContent = card.dataset.route;
+          const meta = document.createElement('p');
+          meta.className = 'data-meta';
+          meta.textContent =
+            'Driver: ' +
+            card.dataset.driver +
+            ' \u2022 Pickup: ' +
+            pickup +
+            ' \u2022 ' +
+            card.dataset.date +
+            ', ' +
+            card.dataset.time;
+          const sub = document.createElement('p');
+          sub.className = 'data-sub confirm-state';
+          sub.textContent = 'Driver Confirmed: Pending \u2022 Commuter Confirmed: No';
+
+          info.appendChild(title);
+          info.appendChild(meta);
+          info.appendChild(sub);
+
+          const badge = document.createElement('span');
+          badge.className = 'badge badge-warn status-badge';
+          badge.textContent = 'Pending';
+
+          top.appendChild(info);
+          top.appendChild(badge);
+
+          const actions = document.createElement('div');
+          actions.className = 'data-actions';
+          const cancelBtn = document.createElement('button');
+          cancelBtn.type = 'button';
+          cancelBtn.className = 'btn btn-sm btn-danger-soft cancel-req-btn';
+          cancelBtn.textContent = 'Cancel Request';
+          actions.appendChild(cancelBtn);
+
+          reqCard.appendChild(top);
+          reqCard.appendChild(actions);
+          myRequestsList.prepend(reqCard);
+          updateRequestCount();
+
+          pickupInput.value = '';
+          bookingStatus.textContent =
+            'Seat request sent for ' + card.dataset.route + ' (Pickup: ' + pickup + ').';
+          bookingStatus.classList.remove('is-error');
+          bookingStatus.classList.add('is-visible');
+        });
+      });
+
+      // Confirm / Cancel actions on My Ride Requests
+      myRequestsList.addEventListener('click', function (event) {
+        const confirmBtn = event.target.closest('.confirm-req-btn');
+        const cancelBtn = event.target.closest('.cancel-req-btn');
+        const card = event.target.closest('.data-card');
+        if (!card) {
+          return;
+        }
+
+        const badge = card.querySelector('.status-badge');
+        const stateText = card.querySelector('.confirm-state');
+
+        if (confirmBtn) {
+          card.dataset.reqStatus = 'Confirmed';
+          badge.className = 'badge badge-dark status-badge';
+          badge.textContent = 'Confirmed';
+          stateText.textContent = 'Driver Confirmed: Yes \u2022 Commuter Confirmed: Yes';
+          confirmBtn.remove();
+          updateRequestCount();
+        } else if (cancelBtn) {
+          card.dataset.reqStatus = 'Cancelled';
+          badge.className = 'badge badge-err status-badge';
+          badge.textContent = 'Cancelled';
+          stateText.textContent = 'Request cancelled by commuter.';
+          card.querySelector('.data-actions').innerHTML = '';
+          updateRequestCount();
+        }
+      });
+
+      // Feedback form submission
+      const feedbackForm = document.getElementById('feedback-form');
+      const feedbackStatus = document.getElementById('feedback-status');
+      const feedbackHistory = document.getElementById('feedback-history');
+      const feedbackCount = document.getElementById('feedback-count');
+
+      feedbackForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (!feedbackForm.reportValidity()) {
+          return;
+        }
+
+        const trip = document.getElementById('completed-ride-select').value;
+        const rating = feedbackForm.querySelector('input[name="rating_score"]:checked').value;
+        const comments =
+          document.getElementById('feedback-comments').value.trim() || 'Smooth carpool experience.';
+
+        const card = document.createElement('div');
+        card.className = 'data-card';
+
+        const top = document.createElement('div');
+        top.className = 'data-card-top';
+
+        const info = document.createElement('div');
+        const title = document.createElement('h3');
+        title.textContent = trip;
+        const meta = document.createElement('p');
+        meta.className = 'data-meta';
+        meta.textContent = comments;
+        info.appendChild(title);
+        info.appendChild(meta);
+
+        const badge = document.createElement('span');
+        badge.className = 'badge badge-cyan';
+        badge.textContent = rating + ' \u2605';
+
+        top.appendChild(info);
+        top.appendChild(badge);
+        card.appendChild(top);
+        feedbackHistory.prepend(card);
+
+        feedbackCount.textContent = String(feedbackHistory.querySelectorAll('.data-card').length);
+        feedbackStatus.textContent = 'Thank you! ' + rating + '-star feedback recorded.';
+        feedbackStatus.classList.remove('is-error');
+        feedbackStatus.classList.add('is-visible');
+        feedbackForm.reset();
+      });
+    })();
+  </script>
+</body>
+</html>

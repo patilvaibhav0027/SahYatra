@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Offer a Ride — SahYatra</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <img src="figma/sahyatra-logo.svg" alt="SahYatra — Employee Carpooling" class="brand-logo" />
+      </a>
+
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a href="index.html#overview">Overview</a>
+        <a href="routes.html">Routes</a>
+        <a href="rides.html">Find Rides</a>
+        <a href="offer-ride.html" class="is-active">Offer Ride</a>
+        <a href="profile.html">Profile</a>
+        <a href="index.html#login" class="nav-cta">Sign Out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Summary Band -->
+    <section class="profile-hero">
+      <div class="container">
+        <div class="profile-summary-card">
+          <div class="profile-identity">
+            <div class="avatar-circle">NP</div>
+            <div>
+              <p class="hero-kicker">Module 03 &bull; Driver Trip Hosting</p>
+              <h1>Offer a Ride &amp; Manage Requests</h1>
+              <p class="profile-meta">
+                Nisha Pandey (EMP-1024) &bull; Publish open seats, review pickup requests, and manage trip states.
+              </p>
+              <div class="badge-row">
+                <a href="rides.html" class="badge badge-dark">Switch to Commuter View &rarr;</a>
+                <span class="badge badge-cyan">7–10 Eco Points / Seat</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-stats">
+            <div class="stat-pill">
+              <strong id="hosted-rides-count">2</strong>
+              <span>Hosted Rides</span>
+            </div>
+            <div class="stat-pill">
+              <strong id="pending-req-count">2</strong>
+              <span>Pending Requests</span>
+            </div>
+            <div class="stat-pill">
+              <strong id="confirmed-seats-count">1</strong>
+              <span>Confirmed Seats</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workspace -->
+    <section class="page-band">
+      <div class="container profile-grid">
+        <!-- Left Column: Publish Ride Form -->
+        <div class="profile-stack">
+          <article class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Publish a New Ride</h2>
+                <p>Select your registered vehicle, saved route, departure time, and open seats.</p>
+              </div>
+              <a href="profile.html" class="badge badge-soft">Manage Vehicles</a>
+            </div>
+
+            <form class="login-form" id="publish-ride-form" action="#" method="post">
+              <div class="status-banner" id="publish-status" role="status" aria-live="polite"></div>
+
+              <div class="field">
+                <label for="ride-vehicle">Registered Vehicle <span class="req">*</span></label>
+                <select id="ride-vehicle" name="vehicle_id" required>
+                  <option value="">Select vehicle</option>
+                  <option value="Honda City ZX (MH12AB1234)" data-type="Four-Wheeler" data-max="3" selected>
+                    Honda City ZX &mdash; MH12AB1234 (Four-Wheeler, Max 3 seats)
+                  </option>
+                  <option value="Honda Activa 6G (MH12CD5678)" data-type="Two-Wheeler" data-max="1">
+                    Honda Activa 6G &mdash; MH12CD5678 (Two-Wheeler, Max 1 seat)
+                  </option>
+                </select>
+                <span class="hint">Only verified vehicles from your profile can host rides.</span>
+              </div>
+
+              <div class="field">
+                <label for="ride-route">Route / Corridor <span class="req">*</span></label>
+                <select id="ride-route" name="route_id" required>
+                  <option value="">Select saved route</option>
+                  <option value="Kothrud, Paud Road → Hinjewadi Phase 2 Campus" selected>
+                    Kothrud, Paud Road &rarr; Hinjewadi Phase 2 Campus
+                  </option>
+                  <option value="Hinjewadi Phase 2 Campus → Kothrud, Paud Road">
+                    Hinjewadi Phase 2 Campus &rarr; Kothrud, Paud Road (Return)
+                  </option>
+                </select>
+                <span class="hint">Need a new corridor? Configure it in Route Management.</span>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="departure-date">Departure Date <span class="req">*</span></label>
+                  <input
+                    type="date"
+                    id="departure-date"
+                    name="departure_date"
+                    value="2026-12-04"
+                    min="2026-12-03"
+                    required
+                  />
+                  <span class="hint">Scheduled trip date.</span>
+                </div>
+
+                <div class="field">
+                  <label for="departure-time">Departure Time <span class="req">*</span></label>
+                  <input
+                    type="time"
+                    id="departure-time"
+                    name="departure_time"
+                    value="09:00"
+                    required
+                  />
+                  <span class="hint">Planned start time.</span>
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="pickup-points">Pickup Points <span class="req">*</span></label>
+                  <input
+                    type="text"
+                    id="pickup-points"
+                    name="pickup_points"
+                    placeholder="Vanaz Corner, Chandni Chowk, Wakad"
+                    maxlength="255"
+                    required
+                  />
+                  <span class="hint">Key stops along your route.</span>
+                </div>
+
+                <div class="field">
+                  <label for="open-seats">Available Seats <span class="req">*</span></label>
+                  <input
+                    type="number"
+                    id="open-seats"
+                    name="available_seats"
+                    value="3"
+                    min="1"
+                    max="3"
+                    required
+                  />
+                  <span class="hint" id="driver-seat-hint">Up to 3 seats for selected vehicle.</span>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-cyan btn-full">Publish Ride</button>
+            </form>
+          </article>
+        </div>
+
+        <!-- Right Column: Hosted Rides & Incoming Requests -->
+        <div class="profile-stack">
+          <article class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>My Hosted Rides</h2>
+                <p>Update trip progress (`Scheduled`, `Ongoing`, `Completed`, `Cancelled`).</p>
+              </div>
+              <span class="badge badge-dark">Trip Control</span>
+            </div>
+
+            <div class="item-stack" id="hosted-rides-list">
+              <div class="data-card hosted-ride-card" data-ride-status="Scheduled">
+                <div class="data-card-top">
+                  <div>
+                    <h3>Kothrud, Paud Road &rarr; Hinjewadi Phase 2 Campus</h3>
+                    <p class="data-meta">
+                      Honda City ZX (MH12AB1234) &bull; 2026-12-04, 09:00 AM
+                    </p>
+                    <p class="data-sub">
+                      Pickups: Vanaz Corner, Chandni Chowk &bull; <strong>3 seats</strong> available
+                    </p>
+                  </div>
+                  <span class="badge badge-cyan ride-status-badge">Scheduled</span>
+                </div>
+                <div class="data-actions">
+                  <button type="button" class="btn btn-sm btn-black ride-action-btn" data-next="Ongoing">
+                    Start Ride
+                  </button>
+                  <button type="button" class="btn btn-sm btn-cyan-soft ride-action-btn" data-next="Rescheduled">
+                    Reschedule
+                  </button>
+                  <button type="button" class="btn btn-sm btn-danger-soft ride-action-btn" data-next="Cancelled">
+                    Cancel Ride
+                  </button>
+                </div>
+              </div>
+
+              <div class="data-card hosted-ride-card" data-ride-status="Ongoing">
+                <div class="data-card-top">
+                  <div>
+                    <h3>Hinjewadi Phase 2 Campus &rarr; Kothrud, Paud Road</h3>
+                    <p class="data-meta">
+                      Honda City ZX (MH12AB1234) &bull; 2026-12-03, 06:30 PM
+                    </p>
+                    <p class="data-sub">
+                      Pickups: Wakad Bridge, Bavdhan &bull; <strong>1 seat</strong> remaining
+                    </p>
+                  </div>
+                  <span class="badge badge-warn ride-status-badge">Ongoing</span>
+                </div>
+                <div class="data-actions">
+                  <button type="button" class="btn btn-sm btn-cyan ride-action-btn" data-next="Completed">
+                    Mark Completed
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Incoming Ride Requests</h2>
+                <p>Accept or reject commuter seat requests along your hosted routes.</p>
+              </div>
+              <span class="badge badge-cyan">Approval Queue</span>
+            </div>
+
+            <div class="item-stack" id="incoming-requests-list">
+              <div class="data-card incoming-req-card" data-req-state="Pending">
+                <div class="data-card-top">
+                  <div>
+                    <h3>Vaibhav Patil &bull; Kothrud &rarr; Hinjewadi</h3>
+                    <p class="data-meta">
+                      Pickup Point: Chandni Chowk &bull; 2026-12-04, 09:00 AM
+                    </p>
+                    <p class="data-sub req-confirm-line">
+                      Driver Confirmed: No &bull; Commuter Confirmed: No
+                    </p>
+                  </div>
+                  <span class="badge badge-warn req-status-badge">Pending</span>
+                </div>
+                <div class="data-actions">
+                  <button type="button" class="btn btn-sm btn-cyan accept-req-btn">
+                    Accept &amp; Confirm
+                  </button>
+                  <button type="button" class="btn btn-sm btn-danger-soft reject-req-btn">
+                    Reject
+                  </button>
+                </div>
+              </div>
+
+              <div class="data-card incoming-req-card" data-req-state="Pending">
+                <div class="data-card-top">
+                  <div>
+                    <h3>Sneha Joshi &bull; Kothrud &rarr; Hinjewadi</h3>
+                    <p class="data-meta">
+                      Pickup Point: Vanaz Corner &bull; 2026-12-04, 09:00 AM
+                    </p>
+                    <p class="data-sub req-confirm-line">
+                      Driver Confirmed: No &bull; Commuter Confirmed: No
+                    </p>
+                  </div>
+                  <span class="badge badge-warn req-status-badge">Pending</span>
+                </div>
+                <div class="data-actions">
+                  <button type="button" class="btn btn-sm btn-cyan accept-req-btn">
+                    Accept &amp; Confirm
+                  </button>
+                  <button type="button" class="btn btn-sm btn-danger-soft reject-req-btn">
+                    Reject
+                  </button>
+                </div>
+              </div>
+
+              <div class="data-card incoming-req-card" data-req-state="Confirmed">
+                <div class="data-card-top">
+                  <div>
+                    <h3>Rohan Kulkarni &bull; Hinjewadi &rarr; Kothrud</h3>
+                    <p class="data-meta">
+                      Pickup Point: Wakad Bridge &bull; 2026-12-03, 06:30 PM
+                    </p>
+                    <p class="data-sub req-confirm-line">
+                      Driver Confirmed: Yes &bull; Commuter Confirmed: Yes
+                    </p>
+                  </div>
+                  <span class="badge badge-dark req-status-badge">Confirmed</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <p><strong>SahYatra</strong> — Employee Route Matching &amp; Carpooling System</p>
+      <p class="footer-meta">Innovator Group (Group 76) &bull; MES IMCC, Pune</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const publishForm = document.getElementById('publish-ride-form');
+      const vehicleSelect = document.getElementById('ride-vehicle');
+      const openSeatsInput = document.getElementById('open-seats');
+      const seatHint = document.getElementById('driver-seat-hint');
+      const publishStatus = document.getElementById('publish-status');
+      const hostedRidesList = document.getElementById('hosted-rides-list');
+      const hostedRidesCount = document.getElementById('hosted-rides-count');
+      const incomingRequestsList = document.getElementById('incoming-requests-list');
+      const pendingReqCount = document.getElementById('pending-req-count');
+      const confirmedSeatsCount = document.getElementById('confirmed-seats-count');
+
+      function updateDriverStats() {
+        const activeRides = Array.from(
+          hostedRidesList.querySelectorAll('.hosted-ride-card')
+        ).filter(function (c) {
+          return c.dataset.rideStatus !== 'Cancelled';
+        }).length;
+        hostedRidesCount.textContent = String(activeRides);
+
+        const pendingReqs = incomingRequestsList.querySelectorAll(
+          '.incoming-req-card[data-req-state="Pending"]'
+        ).length;
+        pendingReqCount.textContent = String(pendingReqs);
+
+        const confirmedReqs = incomingRequestsList.querySelectorAll(
+          '.incoming-req-card[data-req-state="Accepted"], .incoming-req-card[data-req-state="Confirmed"]'
+        ).length;
+        confirmedSeatsCount.textContent = String(confirmedReqs);
+      }
+
+      vehicleSelect.addEventListener('change', function () {
+        const selected = vehicleSelect.options[vehicleSelect.selectedIndex];
+        const maxSeats = Number(selected.dataset.max || 6);
+        openSeatsInput.max = String(maxSeats);
+        if (Number(openSeatsInput.value) > maxSeats) {
+          openSeatsInput.value = String(maxSeats);
+        }
+        seatHint.textContent =
+          'Up to ' + maxSeats + (maxSeats === 1 ? ' seat' : ' seats') + ' for selected vehicle.';
+      });
+
+      publishForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (!publishForm.reportValidity()) {
+          return;
+        }
+
+        const vehicle = vehicleSelect.value;
+        const route = document.getElementById('ride-route').value;
+        const date = document.getElementById('departure-date').value;
+        const time = document.getElementById('departure-time').value;
+        const pickups = document.getElementById('pickup-points').value.trim();
+        const seats = openSeatsInput.value;
+
+        const card = document.createElement('div');
+        card.className = 'data-card hosted-ride-card';
+        card.dataset.rideStatus = 'Scheduled';
+
+        const top = document.createElement('div');
+        top.className = 'data-card-top';
+
+        const info = document.createElement('div');
+        const heading = document.createElement('h3');
+        heading.textContent = route;
+        const meta = document.createElement('p');
+        meta.className = 'data-meta';
+        meta.textContent = vehicle + ' \u2022 ' + date + ', ' + time;
+        const sub = document.createElement('p');
+        sub.className = 'data-sub';
+        sub.innerHTML =
+          'Pickups: ' +
+          pickups.replace(/</g, '&lt;') +
+          ' &bull; <strong>' +
+          seats +
+          (Number(seats) === 1 ? ' seat' : ' seats') +
+          '</strong> available';
+
+        info.appendChild(heading);
+        info.appendChild(meta);
+        info.appendChild(sub);
+
+        const badge = document.createElement('span');
+        badge.className = 'badge badge-cyan ride-status-badge';
+        badge.textContent = 'Scheduled';
+
+        top.appendChild(info);
+        top.appendChild(badge);
+
+        const actions = document.createElement('div');
+        actions.className = 'data-actions';
+
+        const startBtn = document.createElement('button');
+        startBtn.type = 'button';
+        startBtn.className = 'btn btn-sm btn-black ride-action-btn';
+        startBtn.dataset.next = 'Ongoing';
+        startBtn.textContent = 'Start Ride';
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'btn btn-sm btn-danger-soft ride-action-btn';
+        cancelBtn.dataset.next = 'Cancelled';
+        cancelBtn.textContent = 'Cancel Ride';
+
+        actions.appendChild(startBtn);
+        actions.appendChild(cancelBtn);
+
+        card.appendChild(top);
+        card.appendChild(actions);
+        hostedRidesList.prepend(card);
+
+        updateDriverStats();
+        publishStatus.textContent = 'Ride published for ' + date + ' at ' + time + '.';
+        publishStatus.classList.remove('is-error');
+        publishStatus.classList.add('is-visible');
+      });
+
+      // Ride status transitions
+      hostedRidesList.addEventListener('click', function (event) {
+        const btn = event.target.closest('.ride-action-btn');
+        if (!btn) {
+          return;
+        }
+        const card = btn.closest('.hosted-ride-card');
+        const nextStatus = btn.dataset.next;
+        const badge = card.querySelector('.ride-status-badge');
+        const actions = card.querySelector('.data-actions');
+
+        card.dataset.rideStatus = nextStatus;
+        badge.textContent = nextStatus;
+
+        if (nextStatus === 'Ongoing') {
+          badge.className = 'badge badge-warn ride-status-badge';
+          actions.innerHTML =
+            '<button type="button" class="btn btn-sm btn-cyan ride-action-btn" data-next="Completed">Mark Completed</button>';
+        } else if (nextStatus === 'Completed') {
+          badge.className = 'badge badge-dark ride-status-badge';
+          actions.innerHTML = '';
+        } else if (nextStatus === 'Cancelled') {
+          badge.className = 'badge badge-err ride-status-badge';
+          actions.innerHTML = '';
+        } else {
+          badge.className = 'badge badge-soft ride-status-badge';
+        }
+        updateDriverStats();
+      });
+
+      // Accept / Reject incoming commuter requests
+      incomingRequestsList.addEventListener('click', function (event) {
+        const acceptBtn = event.target.closest('.accept-req-btn');
+        const rejectBtn = event.target.closest('.reject-req-btn');
+        const card = event.target.closest('.incoming-req-card');
+        if (!card) {
+          return;
+        }
+
+        const badge = card.querySelector('.req-status-badge');
+        const confirmLine = card.querySelector('.req-confirm-line');
+        const actions = card.querySelector('.data-actions');
+
+        if (acceptBtn) {
+          card.dataset.reqState = 'Accepted';
+          badge.className = 'badge badge-cyan req-status-badge';
+          badge.textContent = 'Accepted';
+          confirmLine.textContent = 'Driver Confirmed: Yes \u2022 Commuter Confirmed: Waiting';
+          actions.innerHTML = '';
+          updateDriverStats();
+        } else if (rejectBtn) {
+          card.dataset.reqState = 'Rejected';
+          badge.className = 'badge badge-err req-status-badge';
+          badge.textContent = 'Rejected';
+          confirmLine.textContent = 'Request declined by driver.';
+          actions.innerHTML = '';
+          updateDriverStats();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Route Management &amp; Matching — SahYatra</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <img src="figma/sahyatra-logo.svg" alt="SahYatra — Employee Carpooling" class="brand-logo" />
+      </a>
+
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a href="index.html#overview">Overview</a>
+        <a href="routes.html" class="is-active">Routes</a>
+        <a href="rides.html">Find Rides</a>
+        <a href="offer-ride.html">Offer Ride</a>
+        <a href="profile.html">Profile</a>
+        <a href="index.html#login" class="nav-cta">Sign Out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Summary Band -->
+    <section class="profile-hero">
+      <div class="container">
+        <div class="profile-summary-card">
+          <div class="profile-identity">
+            <div class="avatar-circle">NP</div>
+            <div>
+              <p class="hero-kicker">Module 02 &bull; Spatial Route Matching</p>
+              <h1>Route Management &amp; Matching</h1>
+              <p class="profile-meta">
+                Nisha Pandey (EMP-1024) &bull; Supported Service Area: Pune Metropolitan Zone
+              </p>
+              <div class="badge-row">
+                <span class="badge badge-cyan">Proximity + Schedule Matching</span>
+                <span class="badge badge-soft">Turn-by-Turn Route Protected</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-stats">
+            <div class="stat-pill">
+              <strong id="saved-routes-count">1</strong>
+              <span>Saved Routes</span>
+            </div>
+            <div class="stat-pill">
+              <strong id="match-count">3</strong>
+              <span>Compatible Matches</span>
+            </div>
+            <div class="stat-pill">
+              <strong id="active-window">09:00 AM</strong>
+              <span>Preferred Departure</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workspace -->
+    <section class="page-band">
+      <div class="container profile-grid">
+        <!-- Left Column: Save / Update Route Form -->
+        <div class="profile-stack">
+          <article class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Configure Commute Route</h2>
+                <p>Set your approximate home pickup, office destination, and daily schedule.</p>
+              </div>
+              <span class="badge badge-dark">Validated</span>
+            </div>
+
+            <form class="login-form" id="route-form" action="#" method="post">
+              <div class="status-banner" id="route-status" role="status" aria-live="polite"></div>
+
+              <div class="field">
+                <label for="service-zone">Supported Service Area <span class="req">*</span></label>
+                <select id="service-zone" name="service_zone" required>
+                  <option value="Pune West (Kothrud / Baner / Hinjewadi)" selected>
+                    Pune West (Kothrud / Baner / Hinjewadi)
+                  </option>
+                  <option value="Pune Central (Shivajinagar / Deccan / Camp)">
+                    Pune Central (Shivajinagar / Deccan / Camp)
+                  </option>
+                  <option value="Pune East (Viman Nagar / Kharadi / Magarpatta)">
+                    Pune East (Viman Nagar / Kharadi / Magarpatta)
+                  </option>
+                </select>
+                <span class="hint">Pickup and drop-off must fall inside the supported campus zone.</span>
+              </div>
+
+              <div class="field">
+                <label for="start-location">Approximate Home / Pickup Location <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="start-location"
+                  name="start_location"
+                  value="Kothrud, Paud Road"
+                  maxlength="255"
+                  placeholder="e.g., Kothrud, Paud Road"
+                  required
+                />
+                <span class="hint">Exact turn-by-turn polyline stays hidden until ride confirmation.</span>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="start-lat">Pickup Latitude</label>
+                  <input
+                    type="number"
+                    id="start-lat"
+                    name="start_lat"
+                    value="18.5074"
+                    step="0.000001"
+                    min="18.35"
+                    max="18.75"
+                  />
+                  <span class="hint">Service range: 18.35 – 18.75</span>
+                </div>
+
+                <div class="field">
+                  <label for="start-lng">Pickup Longitude</label>
+                  <input
+                    type="number"
+                    id="start-lng"
+                    name="start_lng"
+                    value="73.8077"
+                    step="0.000001"
+                    min="73.65"
+                    max="74.05"
+                  />
+                  <span class="hint">Service range: 73.65 – 74.05</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="dest-location">Office / Destination Campus <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="dest-location"
+                  name="destination_location"
+                  value="Hinjewadi Phase 2 Campus"
+                  maxlength="255"
+                  placeholder="e.g., Hinjewadi Phase 2 Campus"
+                  required
+                />
+                <span class="hint">Must be valid and different from your home location.</span>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="preferred-time">Preferred Departure Time <span class="req">*</span></label>
+                  <input
+                    type="time"
+                    id="preferred-time"
+                    name="preferred_time"
+                    value="09:00"
+                    required
+                  />
+                  <span class="hint">Matches rides within &plusmn;30 minutes.</span>
+                </div>
+
+                <div class="field">
+                  <label for="route-visibility">Route Visibility (`is_visible`)</label>
+                  <select id="route-visibility" name="is_visible">
+                    <option value="false" selected>Locked until ride confirmation</option>
+                    <option value="true">Share corridor preview with matches</option>
+                  </select>
+                  <span class="hint">Controls full turn-by-turn trajectory access.</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Commuting Days <span class="req">*</span></label>
+                <div class="day-pills" id="commute-days">
+                  <label class="day-pill">
+                    <input type="checkbox" name="days" value="Mon" checked />
+                    <span>Mon</span>
+                  </label>
+                  <label class="day-pill">
+                    <input type="checkbox" name="days" value="Tue" checked />
+                    <span>Tue</span>
+                  </label>
+                  <label class="day-pill">
+                    <input type="checkbox" name="days" value="Wed" checked />
+                    <span>Wed</span>
+                  </label>
+                  <label class="day-pill">
+                    <input type="checkbox" name="days" value="Thu" checked />
+                    <span>Thu</span>
+                  </label>
+                  <label class="day-pill">
+                    <input type="checkbox" name="days" value="Fri" checked />
+                    <span>Fri</span>
+                  </label>
+                  <label class="day-pill">
+                    <input type="checkbox" name="days" value="Sat" />
+                    <span>Sat</span>
+                  </label>
+                </div>
+                <span class="hint" id="days-hint">Select at least one commuting day.</span>
+              </div>
+
+              <button type="submit" class="btn btn-cyan btn-full">
+                Save Route &amp; Refresh Matches
+              </button>
+            </form>
+          </article>
+        </div>
+
+        <!-- Right Column: Saved Routes & Matching Results -->
+        <div class="profile-stack">
+          <article class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Saved Commute Routes</h2>
+                <p>Your active route profile used by the matching engine.</p>
+              </div>
+              <span class="badge badge-cyan">Active</span>
+            </div>
+
+            <div class="item-stack" id="saved-routes-list">
+              <div class="data-card">
+                <div class="data-card-top">
+                  <div>
+                    <h3>Kothrud, Paud Road &rarr; Hinjewadi Phase 2 Campus</h3>
+                    <p class="data-meta">09:00 AM &bull; Mon, Tue, Wed, Thu, Fri</p>
+                    <p class="data-sub">
+                      GPS: 18.5074, 73.8077 &bull; Turn-by-turn locked until confirmation
+                    </p>
+                  </div>
+                  <span class="badge badge-dark">Primary</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Compatible Carpool Matches</h2>
+                <p>Colleagues matched on route proximity and schedule overlap.</p>
+              </div>
+              <a href="rides.html" class="btn btn-sm btn-cyan-soft">Browse All Rides</a>
+            </div>
+
+            <div class="item-stack" id="matches-list">
+              <div class="data-card">
+                <div class="data-card-top">
+                  <div>
+                    <h3>Vaibhav Patil &bull; Four-Wheeler</h3>
+                    <p class="data-meta">
+                      Kothrud Stand &rarr; Hinjewadi Phase 2 Campus &bull; 08:50 AM
+                    </p>
+                    <p class="data-sub">
+                      Mon–Fri &bull; 3 Seats Available &bull; Route overlap: 94%
+                    </p>
+                  </div>
+                  <span class="badge badge-cyan">94% Match</span>
+                </div>
+                <div class="data-actions">
+                  <a href="rides.html" class="btn btn-sm btn-black">Request Seat</a>
+                </div>
+              </div>
+
+              <div class="data-card">
+                <div class="data-card-top">
+                  <div>
+                    <h3>Rohan Kulkarni &bull; Two-Wheeler</h3>
+                    <p class="data-meta">
+                      Karve Statue &rarr; Hinjewadi Phase 2 Campus &bull; 09:05 AM
+                    </p>
+                    <p class="data-sub">
+                      Mon, Wed, Fri &bull; 1 Seat Available &bull; Route overlap: 88%
+                    </p>
+                  </div>
+                  <span class="badge badge-cyan">88% Match</span>
+                </div>
+                <div class="data-actions">
+                  <a href="rides.html" class="btn btn-sm btn-black">Request Seat</a>
+                </div>
+              </div>
+
+              <div class="data-card">
+                <div class="data-card-top">
+                  <div>
+                    <h3>Sneha Joshi &bull; Four-Wheeler</h3>
+                    <p class="data-meta">
+                      Bavdhan Chowk &rarr; Hinjewadi Phase 2 Campus &bull; 09:15 AM
+                    </p>
+                    <p class="data-sub">
+                      Tue, Thu, Fri &bull; 2 Seats Available &bull; Route overlap: 81%
+                    </p>
+                  </div>
+                  <span class="badge badge-soft">81% Match</span>
+                </div>
+                <div class="data-actions">
+                  <a href="rides.html" class="btn btn-sm btn-black">Request Seat</a>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <p><strong>SahYatra</strong> — Employee Route Matching &amp; Carpooling System</p>
+      <p class="footer-meta">Innovator Group (Group 76) &bull; MES IMCC, Pune</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const routeForm = document.getElementById('route-form');
+      const startInput = document.getElementById('start-location');
+      const destInput = document.getElementById('dest-location');
+      const timeInput = document.getElementById('preferred-time');
+      const visibilityInput = document.getElementById('route-visibility');
+      const startLatInput = document.getElementById('start-lat');
+      const startLngInput = document.getElementById('start-lng');
+      const statusBanner = document.getElementById('route-status');
+      const daysHint = document.getElementById('days-hint');
+      const savedRoutesList = document.getElementById('saved-routes-list');
+      const savedRoutesCount = document.getElementById('saved-routes-count');
+      const activeWindow = document.getElementById('active-window');
+      const matchesList = document.getElementById('matches-list');
+      const matchCount = document.getElementById('match-count');
+
+      function formatTime12h(time24) {
+        const parts = time24.split(':');
+        if (parts.length !== 2) {
+          return time24;
+        }
+        let hour = Number(parts[0]);
+        const minute = parts[1];
+        const suffix = hour >= 12 ? 'PM' : 'AM';
+        hour = hour % 12 || 12;
+        return String(hour).padStart(2, '0') + ':' + minute + ' ' + suffix;
+      }
+
+      function validateRouteInputs() {
+        const startVal = startInput.value.trim().toLowerCase();
+        const destVal = destInput.value.trim().toLowerCase();
+        if (startVal && destVal && startVal === destVal) {
+          destInput.setCustomValidity('Office destination must be different from home pickup location.');
+        } else {
+          destInput.setCustomValidity('');
+        }
+      }
+
+      startInput.addEventListener('input', validateRouteInputs);
+      destInput.addEventListener('input', validateRouteInputs);
+
+      routeForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        validateRouteInputs();
+
+        const selectedDays = Array.from(
+          document.querySelectorAll('#commute-days input[type="checkbox"]:checked')
+        ).map(function (el) {
+          return el.value;
+        });
+
+        if (selectedDays.length === 0) {
+          daysHint.textContent = 'Please select at least one commuting day.';
+          daysHint.style.color = 'var(--err)';
+          statusBanner.textContent = 'Validation failed: choose at least one commuting day.';
+          statusBanner.classList.add('is-error', 'is-visible');
+          return;
+        }
+        daysHint.textContent = 'Selected: ' + selectedDays.join(', ');
+        daysHint.style.color = '';
+
+        if (!routeForm.reportValidity()) {
+          return;
+        }
+
+        const startText = startInput.value.trim();
+        const destText = destInput.value.trim();
+        const timeFormatted = formatTime12h(timeInput.value);
+        const lat = startLatInput.value || '18.5074';
+        const lng = startLngInput.value || '73.8077';
+        const visibilityText =
+          visibilityInput.value === 'true'
+            ? 'Corridor preview shared with matches'
+            : 'Turn-by-turn locked until confirmation';
+
+        const card = document.createElement('div');
+        card.className = 'data-card';
+
+        const top = document.createElement('div');
+        top.className = 'data-card-top';
+
+        const info = document.createElement('div');
+        const heading = document.createElement('h3');
+        heading.textContent = startText + ' \u2192 ' + destText;
+        const meta = document.createElement('p');
+        meta.className = 'data-meta';
+        meta.textContent = timeFormatted + ' \u2022 ' + selectedDays.join(', ');
+        const sub = document.createElement('p');
+        sub.className = 'data-sub';
+        sub.textContent = 'GPS: ' + lat + ', ' + lng + ' \u2022 ' + visibilityText;
+
+        info.appendChild(heading);
+        info.appendChild(meta);
+        info.appendChild(sub);
+
+        const badge = document.createElement('span');
+        badge.className = 'badge badge-dark';
+        badge.textContent = 'Updated';
+
+        top.appendChild(info);
+        top.appendChild(badge);
+        card.appendChild(top);
+
+        savedRoutesList.prepend(card);
+        savedRoutesCount.textContent = String(savedRoutesList.querySelectorAll('.data-card').length);
+        activeWindow.textContent = timeFormatted;
+
+        // Refresh displayed destination/time in top match preview
+        const firstMeta = matchesList.querySelector('.data-meta');
+        if (firstMeta) {
+          firstMeta.textContent = startText + ' Corridor \u2192 ' + destText + ' \u2022 ' + timeFormatted;
+        }
+        matchCount.textContent = String(matchesList.querySelectorAll('.data-card').length);
+
+        statusBanner.textContent =
+          'Route saved (' + startText + ' \u2192 ' + destText + '). Matching results updated.';
+        statusBanner.classList.remove('is-error');
+        statusBanner.classList.add('is-visible');
+      });
+    })();
+  </script>
+</body>
+</html>
