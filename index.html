@@ -11,111 +11,207 @@
   <header class="site-header">
     <div class="container header-inner">
       <a href="#" class="brand">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <span class="brand-name">SahYatra</span>
+        <img src="figma/sahyatra-logo.svg" alt="SahYatra — Employee Carpooling" class="brand-logo" />
       </a>
 
       <nav class="site-nav" aria-label="Main Navigation">
-        <a href="#about">About</a>
+        <a href="#overview">Overview</a>
         <a href="#modules">Modules</a>
-        <a href="#contact" class="btn btn-primary btn-sm">Login</a>
+        <a href="#login" class="nav-cta">Employee Sign In</a>
       </nav>
     </div>
   </header>
 
   <main>
-    <!-- Hero Section -->
+    <!-- Split Hero + Validated Sign In Container -->
     <section class="hero">
-      <div class="container hero-content">
-        <span class="eyebrow">Company-Exclusive Carpooling System</span>
-        <h1>Share Your Daily Office Commute with Colleagues</h1>
-        <p class="hero-lead">
-          SahYatra connects employees travelling along similar routes to share two-wheeler and
-          four-wheeler rides—reducing fuel costs, traffic congestion, and parking strain.
-        </p>
-        <div class="hero-actions">
-          <a href="#modules" class="btn btn-primary">Explore Modules</a>
-          <a href="#about" class="btn btn-outline">Learn More</a>
+      <div class="container hero-split">
+        <div class="hero-left">
+          <p class="hero-kicker">Employee Route Matching &amp; Carpooling</p>
+          <h1>
+            Daily Office Travel,<br />
+            <span class="accent-cyan">Shared Smarter.</span>
+          </h1>
+          <p class="hero-copy">
+            SahYatra connects colleagues travelling along similar routes to share two-wheeler and
+            four-wheeler rides to the same workplace—cutting fuel spend, parking pressure, and
+            commute fatigue.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#modules" class="btn btn-black">Explore Modules</a>
+            <a href="#overview" class="btn btn-cyan-soft">How It Works</a>
+          </div>
+
+          <div class="hero-highlights">
+            <div class="highlight-item">
+              <strong>2W &amp; 4W</strong>
+              <span>Vehicle Support</span>
+            </div>
+            <div class="highlight-item">
+              <strong>Company-Only</strong>
+              <span>Verified Access</span>
+            </div>
+            <div class="highlight-item">
+              <strong>Eco Points</strong>
+              <span>Ride Rewards</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Elevated Shadow Sign-In Container (No Borders) -->
+        <div class="auth-panel" id="login">
+          <div class="auth-panel-head">
+            <h2>Employee Portal</h2>
+            <p>Sign in with your verified company credentials.</p>
+          </div>
+
+          <form class="login-form" action="#" method="post">
+            <div class="field">
+              <label for="emp-id">Employee ID <span class="req">*</span></label>
+              <input
+                type="text"
+                id="emp-id"
+                name="employeeId"
+                placeholder="EMP-1024"
+                pattern="[A-Za-z0-9-]{4,12}"
+                title="Enter 4 to 12 alphanumeric characters or hyphens (e.g., EMP-1024)."
+                required
+              />
+              <span class="hint">4–12 characters (letters, numbers, or hyphens).</span>
+            </div>
+
+            <div class="field">
+              <label for="company-email">Company Email <span class="req">*</span></label>
+              <input
+                type="email"
+                id="company-email"
+                name="email"
+                placeholder="name@company.com"
+                autocomplete="email"
+                required
+              />
+              <span class="hint">Use your official organization email.</span>
+            </div>
+
+            <div class="field">
+              <label for="password">Password <span class="req">*</span></label>
+              <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Minimum 8 characters"
+                minlength="8"
+                maxlength="64"
+                autocomplete="current-password"
+                required
+              />
+              <span class="hint">At least 8 characters required.</span>
+            </div>
+
+            <button type="submit" class="btn btn-cyan btn-full">Sign In to SahYatra</button>
+          </form>
         </div>
       </div>
     </section>
 
-    <!-- About / Problem Summary -->
-    <section class="section" id="about">
-      <div class="container">
-        <div class="section-heading">
-          <h2>Why SahYatra?</h2>
+    <!-- Asymmetric Editorial Split: Overview -->
+    <section class="section-overview" id="overview">
+      <div class="container overview-split">
+        <div class="overview-intro">
+          <span class="section-label">Why SahYatra</span>
+          <h2>Built for Real Workplace Commutes</h2>
           <p>
-            A centralized platform for organizations to coordinate safe, verified, and sustainable
-            daily commuting.
+            Instead of single-occupancy rides clogging office gates, SahYatra organizes colleagues
+            into reliable daily carpools based on route proximity and schedule overlap.
           </p>
         </div>
 
-        <div class="grid-3">
-          <article class="card">
-            <h3>Lower Commute Costs</h3>
-            <p>
-              Split daily travel expenses and reduce individual fuel consumption across shared
-              office routes.
-            </p>
+        <div class="overview-stack">
+          <article class="shadow-row">
+            <span class="row-num">01</span>
+            <div>
+              <h3>Reduce Fuel &amp; Travel Expense</h3>
+              <p>Share commuting costs fairly with colleagues heading to the same campus.</p>
+            </div>
           </article>
 
-          <article class="card">
-            <h3>Verified Colleagues</h3>
-            <p>
-              Exclusive to employees within the organization using company credentials and role-based
-              access.
-            </p>
+          <article class="shadow-row">
+            <span class="row-num">02</span>
+            <div>
+              <h3>Company-Verified Trust</h3>
+              <p>Only authenticated employees inside your organization can join or offer rides.</p>
+            </div>
           </article>
 
-          <article class="card">
-            <h3>Sustainable Travel</h3>
-            <p>
-              Cut workplace parking demand and traffic congestion while earning rewards for shared
-              rides.
-            </p>
+          <article class="shadow-row">
+            <span class="row-num">03</span>
+            <div>
+              <h3>Less Traffic, Smarter Parking</h3>
+              <p>Lower individual vehicle volume and earn eco-points for verified shared trips.</p>
+            </div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Modules Directory (Ready to link to separate module pages) -->
-    <section class="section section-alt" id="modules">
+    <!-- Staggered Bento Formation: 5 Modules -->
+    <section class="section-modules" id="modules">
       <div class="container">
-        <div class="section-heading">
-          <h2>System Modules</h2>
-          <p>Each module will have its own dedicated page in the next stages.</p>
+        <div class="modules-head">
+          <div>
+            <span class="section-label">Architecture</span>
+            <h2>Core Platform Modules</h2>
+          </div>
+          <p>Each module is structured to live on its own dedicated page in upcoming stages.</p>
         </div>
 
-        <div class="modules-grid">
-          <article class="card">
-            <span class="module-tag">Module 1</span>
+        <div class="bento-layout">
+          <article class="bento-box bento-dark">
+            <span class="bento-index">01</span>
             <h3>Employee Registration &amp; Auth</h3>
-            <p>Company credential login, verification, profile management, and role-based access.</p>
+            <p>
+              Corporate credential registration, employee verification, profile management, and
+              role-based access control.
+            </p>
           </article>
 
-          <article class="card">
-            <span class="module-tag">Module 2</span>
+          <article class="bento-box">
+            <span class="bento-index">02</span>
             <h3>Route Management &amp; Matching</h3>
-            <p>Home location, office destination, and schedule matching for compatible rides.</p>
+            <p>
+              Validates home and office locations, service boundaries, and commuting schedules to
+              surface compatible rides.
+            </p>
           </article>
 
-          <article class="card">
-            <span class="module-tag">Module 3</span>
+          <article class="bento-box">
+            <span class="bento-index">03</span>
             <h3>Ride Management</h3>
-            <p>Create 2-wheeler or 4-wheeler rides, manage available seats, and handle requests.</p>
+            <p>
+              Two-wheeler and four-wheeler owners publish departure times, pickup points, and open
+              seats while riders request or cancel.
+            </p>
           </article>
 
-          <article class="card">
-            <span class="module-tag">Module 4</span>
+          <article class="bento-box">
+            <span class="bento-index">04</span>
             <h3>Rewards &amp; Points</h3>
-            <p>Earn and redeem points for verified carpool participation and contributions.</p>
+            <p>
+              Tracks verified ride participation and lets employees redeem earned points under
+              company reward policies.
+            </p>
           </article>
 
-          <article class="card">
-            <span class="module-tag">Module 5</span>
-            <h3>Admin Dashboard</h3>
-            <p>Manage employee accounts, vehicles, rides, complaints, and sustainability reports.</p>
+          <article class="bento-box bento-wide bento-cyan-tint">
+            <span class="bento-index">05</span>
+            <div>
+              <h3>Admin Dashboard &amp; Sustainability Reports</h3>
+              <p>
+                Centralized oversight for employee accounts, registered vehicles, active rides,
+                complaint handling, reward rules, and company-wide sustainability metrics.
+              </p>
+            </div>
           </article>
         </div>
       </div>
@@ -123,10 +219,10 @@
   </main>
 
   <!-- Footer -->
-  <footer class="site-footer" id="contact">
-    <div class="container footer-inner">
-      <p><strong>SahYatra</strong> — An Employee Route Matching and Carpooling System</p>
-      <p class="footer-sub">Innovator Group (Group 76) &bull; MES IMCC, Pune</p>
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <p><strong>SahYatra</strong> — Employee Route Matching &amp; Carpooling System</p>
+      <p class="footer-meta">Innovator Group (Group 76) &bull; MES IMCC, Pune</p>
     </div>
   </footer>
 </body>
