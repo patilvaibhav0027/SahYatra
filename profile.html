@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employee Profile &amp; Vehicles — SahYatra</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <img src="figma/sahyatra-logo.svg" alt="SahYatra — Employee Carpooling" class="brand-logo" />
+      </a>
+
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a href="index.html#overview">Overview</a>
+        <a href="index.html#modules">Modules</a>
+        <a href="register.html">Register</a>
+        <a href="profile.html" class="is-active">Profile</a>
+        <a href="index.html#login" class="nav-cta">Sign Out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Profile Summary Band -->
+    <section class="profile-hero">
+      <div class="container">
+        <div class="profile-summary-card">
+          <div class="profile-identity">
+            <div class="avatar-circle" id="profile-avatar">NP</div>
+            <div>
+              <p class="hero-kicker">Module 01 &amp; 03 &bull; Account &amp; Vehicle Setup</p>
+              <h1 id="summary-name">Nisha Pandey</h1>
+              <p class="profile-meta" id="summary-meta">
+                EMP-1024 &bull; nisha.pandey@company.com &bull; Engineering
+              </p>
+              <div class="badge-row">
+                <span class="badge badge-cyan">Verified Corporate Email</span>
+                <span class="badge badge-dark">Role: Employee</span>
+                <span class="badge badge-soft" id="participation-badge">Commuter &amp; Driver</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-stats">
+            <div class="stat-pill">
+              <strong>120 pts</strong>
+              <span>Eco Points Balance</span>
+            </div>
+            <div class="stat-pill">
+              <strong id="vehicle-count">1</strong>
+              <span>Registered Vehicles</span>
+            </div>
+            <div class="stat-pill">
+              <strong>Oct 2026</strong>
+              <span>Member Since</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workspace -->
+    <section class="page-band">
+      <div class="container profile-grid">
+        <!-- Left Column: Employee Profile & Password -->
+        <div class="profile-stack">
+          <article class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Employee Profile</h2>
+                <p>Manage your corporate profile and contact details.</p>
+              </div>
+              <span class="badge badge-cyan">Active</span>
+            </div>
+
+            <form class="login-form" id="profile-form" action="#" method="post">
+              <div class="status-banner" id="profile-status" role="status" aria-live="polite"></div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="prof-full-name">Full Name <span class="req">*</span></label>
+                  <input
+                    type="text"
+                    id="prof-full-name"
+                    name="full_name"
+                    value="Nisha Pandey"
+                    maxlength="100"
+                    required
+                  />
+                  <span class="hint">Displayed to matched carpool colleagues.</span>
+                </div>
+
+                <div class="field">
+                  <label for="prof-emp-id">Employee ID</label>
+                  <input
+                    type="text"
+                    id="prof-emp-id"
+                    name="employeeId"
+                    value="EMP-1024"
+                    readonly
+                  />
+                  <span class="hint">Assigned by organization.</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="prof-email">Company Email</label>
+                <input
+                  type="email"
+                  id="prof-email"
+                  name="emp_email"
+                  value="nisha.pandey@company.com"
+                  readonly
+                />
+                <span class="hint">Verified corporate email cannot be changed here.</span>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="prof-phone">Phone Number <span class="req">*</span></label>
+                  <input
+                    type="tel"
+                    id="prof-phone"
+                    name="phone_no"
+                    value="+91 9876543210"
+                    pattern="[+]?[0-9\s-]{10,15}"
+                    maxlength="15"
+                    required
+                  />
+                  <span class="hint">10–15 digits for pickup coordination.</span>
+                </div>
+
+                <div class="field">
+                  <label for="prof-department">Department <span class="req">*</span></label>
+                  <select id="prof-department" name="department" required>
+                    <option value="Engineering" selected>Engineering</option>
+                    <option value="Product">Product</option>
+                    <option value="HR">Human Resources (HR)</option>
+                    <option value="Finance">Finance</option>
+                    <option value="Operations">Operations</option>
+                    <option value="Sales">Sales &amp; Marketing</option>
+                  </select>
+                  <span class="hint">Current organizational unit.</span>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-cyan btn-full">Save Profile Changes</button>
+            </form>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Account Security</h2>
+                <p>Update your login password to keep your account protected.</p>
+              </div>
+              <span class="badge badge-soft">Password</span>
+            </div>
+
+            <form class="login-form" id="password-form" action="#" method="post">
+              <div class="status-banner" id="password-status" role="status" aria-live="polite"></div>
+
+              <div class="field">
+                <label for="current-password">Current Password <span class="req">*</span></label>
+                <input
+                  type="password"
+                  id="current-password"
+                  name="current_password"
+                  placeholder="Enter current password"
+                  minlength="8"
+                  maxlength="64"
+                  autocomplete="current-password"
+                  required
+                />
+                <span class="hint">Required to authorize password changes.</span>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="new-password">New Password <span class="req">*</span></label>
+                  <input
+                    type="password"
+                    id="new-password"
+                    name="new_password"
+                    placeholder="Minimum 8 characters"
+                    minlength="8"
+                    maxlength="64"
+                    autocomplete="new-password"
+                    required
+                  />
+                  <span class="hint">8–64 characters required.</span>
+                </div>
+
+                <div class="field">
+                  <label for="confirm-new-password">Confirm New Password <span class="req">*</span></label>
+                  <input
+                    type="password"
+                    id="confirm-new-password"
+                    name="confirm_new_password"
+                    placeholder="Re-enter new password"
+                    minlength="8"
+                    maxlength="64"
+                    autocomplete="new-password"
+                    required
+                  />
+                  <span class="hint" id="new-pass-hint">Must match new password.</span>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-cyan-soft btn-full">Update Password</button>
+            </form>
+          </article>
+        </div>
+
+        <!-- Right Column: Vehicle Registration (Module 3) -->
+        <div class="profile-stack">
+          <article class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Registered Vehicles</h2>
+                <p>Add a two-wheeler or four-wheeler to enable ride hosting.</p>
+              </div>
+              <span class="badge badge-dark">2W &amp; 4W</span>
+            </div>
+
+            <div class="vehicle-list" id="vehicle-list">
+              <div class="vehicle-card" data-vehicle-id="1">
+                <div>
+                  <h3>Honda City ZX</h3>
+                  <p class="vehicle-specs">
+                    MH12AB1234 &bull; 3 Passenger Seats &bull; RC Verified / PUC Valid
+                  </p>
+                  <div class="badge-row">
+                    <span class="badge badge-cyan">Four-Wheeler</span>
+                  </div>
+                </div>
+                <div class="vehicle-actions">
+                  <button type="button" class="btn btn-sm btn-danger-soft remove-vehicle-btn">
+                    Remove
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <p class="divider-title">Register Another Vehicle</p>
+
+            <form class="login-form" id="vehicle-form" action="#" method="post">
+              <div class="status-banner" id="vehicle-status" role="status" aria-live="polite"></div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="vehicle-type">Vehicle Type <span class="req">*</span></label>
+                  <select id="vehicle-type" name="vehicle_type" required>
+                    <option value="">Select type</option>
+                    <option value="Two-Wheeler">Two-Wheeler</option>
+                    <option value="Four-Wheeler">Four-Wheeler</option>
+                  </select>
+                  <span class="hint">Choose 2W or 4W ride option.</span>
+                </div>
+
+                <div class="field">
+                  <label for="seating-capacity">Passenger Seats Offered <span class="req">*</span></label>
+                  <input
+                    type="number"
+                    id="seating-capacity"
+                    name="seating_capacity"
+                    placeholder="1–6"
+                    min="1"
+                    max="6"
+                    required
+                  />
+                  <span class="hint" id="seat-hint">1 for Two-Wheeler, up to 6 for Four-Wheeler.</span>
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="vehicle-model">Vehicle Make &amp; Model <span class="req">*</span></label>
+                  <input
+                    type="text"
+                    id="vehicle-model"
+                    name="vehicle_model"
+                    placeholder="e.g., Honda Activa 6G / Maruti Swift"
+                    maxlength="50"
+                    required
+                  />
+                  <span class="hint">Max 50 characters.</span>
+                </div>
+
+                <div class="field">
+                  <label for="reg-number">Registration Plate No. <span class="req">*</span></label>
+                  <input
+                    type="text"
+                    id="reg-number"
+                    name="registration_number"
+                    placeholder="MH12CD5678"
+                    pattern="[A-Za-z0-9-]{6,20}"
+                    maxlength="20"
+                    title="Enter 6 to 20 alphanumeric characters or hyphens."
+                    required
+                  />
+                  <span class="hint">Official government plate number.</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="rc-puc">RC Number / PUC Status</label>
+                <input
+                  type="text"
+                  id="rc-puc"
+                  name="rc_number"
+                  placeholder="RC-MH12-90812 / PUC Valid"
+                  maxlength="50"
+                />
+                <span class="hint">Optional Registration Certificate &amp; PUC reference.</span>
+              </div>
+
+              <button type="submit" class="btn btn-black btn-full">Register Vehicle</button>
+            </form>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <p><strong>SahYatra</strong> — Employee Route Matching &amp; Carpooling System</p>
+      <p class="footer-meta">Innovator Group (Group 76) &bull; MES IMCC, Pune</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // Profile form live summary sync
+      const profileForm = document.getElementById('profile-form');
+      const profileStatus = document.getElementById('profile-status');
+      const fullNameInput = document.getElementById('prof-full-name');
+      const deptInput = document.getElementById('prof-department');
+      const summaryName = document.getElementById('summary-name');
+      const summaryMeta = document.getElementById('summary-meta');
+      const avatar = document.getElementById('profile-avatar');
+
+      function getInitials(name) {
+        return name
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map(function (part) {
+            return part.charAt(0).toUpperCase();
+          })
+          .join('') || 'SY';
+      }
+
+      profileForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (!profileForm.reportValidity()) {
+          return;
+        }
+        const name = fullNameInput.value.trim();
+        const empId = document.getElementById('prof-emp-id').value;
+        const email = document.getElementById('prof-email').value;
+        const dept = deptInput.value;
+
+        summaryName.textContent = name;
+        summaryMeta.textContent = empId + ' \u2022 ' + email + ' \u2022 ' + dept;
+        avatar.textContent = getInitials(name);
+
+        profileStatus.textContent = 'Profile changes saved locally for ' + name + '.';
+        profileStatus.classList.remove('is-error');
+        profileStatus.classList.add('is-visible');
+      });
+
+      // Password form match validation
+      const passwordForm = document.getElementById('password-form');
+      const newPassword = document.getElementById('new-password');
+      const confirmNewPassword = document.getElementById('confirm-new-password');
+      const newPassHint = document.getElementById('new-pass-hint');
+      const passwordStatus = document.getElementById('password-status');
+
+      function syncNewPasswordMatch() {
+        if (!confirmNewPassword.value) {
+          confirmNewPassword.setCustomValidity('');
+          newPassHint.textContent = 'Must match new password.';
+          return;
+        }
+        if (confirmNewPassword.value !== newPassword.value) {
+          confirmNewPassword.setCustomValidity('Passwords do not match.');
+          newPassHint.textContent = 'Passwords do not match.';
+        } else {
+          confirmNewPassword.setCustomValidity('');
+          newPassHint.textContent = 'Passwords match.';
+        }
+      }
+
+      newPassword.addEventListener('input', syncNewPasswordMatch);
+      confirmNewPassword.addEventListener('input', syncNewPasswordMatch);
+
+      passwordForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        syncNewPasswordMatch();
+        if (!passwordForm.reportValidity()) {
+          return;
+        }
+        passwordStatus.textContent =
+          'Password update validated. Connect the backend API to persist the new hash.';
+        passwordStatus.classList.remove('is-error');
+        passwordStatus.classList.add('is-visible');
+        passwordForm.reset();
+        newPassHint.textContent = 'Must match new password.';
+      });
+
+      // Vehicle registration & list management
+      const vehicleForm = document.getElementById('vehicle-form');
+      const vehicleList = document.getElementById('vehicle-list');
+      const vehicleCount = document.getElementById('vehicle-count');
+      const participationBadge = document.getElementById('participation-badge');
+      const vehicleType = document.getElementById('vehicle-type');
+      const seatingCapacity = document.getElementById('seating-capacity');
+      const seatHint = document.getElementById('seat-hint');
+      const vehicleStatus = document.getElementById('vehicle-status');
+
+      function updateVehicleSummary() {
+        const count = vehicleList.querySelectorAll('.vehicle-card').length;
+        vehicleCount.textContent = String(count);
+        participationBadge.textContent = count > 0 ? 'Commuter & Driver' : 'Commuter Only';
+      }
+
+      vehicleType.addEventListener('change', function () {
+        if (vehicleType.value === 'Two-Wheeler') {
+          seatingCapacity.max = '1';
+          if (!seatingCapacity.value || Number(seatingCapacity.value) > 1) {
+            seatingCapacity.value = '1';
+          }
+          seatHint.textContent = 'Two-Wheeler supports 1 pillion passenger seat.';
+        } else if (vehicleType.value === 'Four-Wheeler') {
+          seatingCapacity.max = '6';
+          seatHint.textContent = 'Four-Wheeler supports 1 to 6 passenger seats.';
+        } else {
+          seatingCapacity.max = '6';
+          seatHint.textContent = '1 for Two-Wheeler, up to 6 for Four-Wheeler.';
+        }
+      });
+
+      vehicleList.addEventListener('click', function (event) {
+        const removeBtn = event.target.closest('.remove-vehicle-btn');
+        if (!removeBtn) {
+          return;
+        }
+        const card = removeBtn.closest('.vehicle-card');
+        if (card) {
+          card.remove();
+          updateVehicleSummary();
+          vehicleStatus.textContent = 'Vehicle removed from profile list.';
+          vehicleStatus.classList.remove('is-error');
+          vehicleStatus.classList.add('is-visible');
+        }
+      });
+
+      vehicleForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (!vehicleForm.reportValidity()) {
+          return;
+        }
+
+        const type = vehicleType.value;
+        const seats = seatingCapacity.value;
+        const model = document.getElementById('vehicle-model').value.trim();
+        const plate = document.getElementById('reg-number').value.trim().toUpperCase();
+        const rcPuc = document.getElementById('rc-puc').value.trim() || 'Pending Verification';
+
+        const card = document.createElement('div');
+        card.className = 'vehicle-card';
+
+        const info = document.createElement('div');
+        const title = document.createElement('h3');
+        title.textContent = model;
+
+        const specs = document.createElement('p');
+        specs.className = 'vehicle-specs';
+        specs.textContent =
+          plate +
+          ' \u2022 ' +
+          seats +
+          (Number(seats) === 1 ? ' Passenger Seat' : ' Passenger Seats') +
+          ' \u2022 ' +
+          rcPuc;
+
+        const badges = document.createElement('div');
+        badges.className = 'badge-row';
+        const typeBadge = document.createElement('span');
+        typeBadge.className = 'badge badge-cyan';
+        typeBadge.textContent = type;
+        badges.appendChild(typeBadge);
+
+        info.appendChild(title);
+        info.appendChild(specs);
+        info.appendChild(badges);
+
+        const actions = document.createElement('div');
+        actions.className = 'vehicle-actions';
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'btn btn-sm btn-danger-soft remove-vehicle-btn';
+        removeBtn.textContent = 'Remove';
+        actions.appendChild(removeBtn);
+
+        card.appendChild(info);
+        card.appendChild(actions);
+        vehicleList.appendChild(card);
+
+        updateVehicleSummary();
+        vehicleStatus.textContent = 'Vehicle ' + plate + ' (' + model + ') added.';
+        vehicleStatus.classList.remove('is-error');
+        vehicleStatus.classList.add('is-visible');
+        vehicleForm.reset();
+        seatingCapacity.max = '6';
+        seatHint.textContent = '1 for Two-Wheeler, up to 6 for Four-Wheeler.';
+      });
+    })();
+  </script>
+</body>
+</html>

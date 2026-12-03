@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employee Registration — SahYatra</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <img src="figma/sahyatra-logo.svg" alt="SahYatra — Employee Carpooling" class="brand-logo" />
+      </a>
+
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a href="index.html#overview">Overview</a>
+        <a href="index.html#modules">Modules</a>
+        <a href="register.html" class="is-active">Register</a>
+        <a href="profile.html">Profile</a>
+        <a href="index.html#login" class="nav-cta">Employee Sign In</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-split">
+        <div class="hero-left">
+          <p class="hero-kicker">Module 01 &bull; Employee Onboarding</p>
+          <h1>
+            Create Your<br />
+            <span class="accent-cyan">Corporate Account.</span>
+          </h1>
+          <p class="hero-copy">
+            Register with your official organization email to unlock company-verified carpooling.
+            Participate as a commuter or add a two-wheeler or four-wheeler later to host rides.
+          </p>
+
+          <div class="hero-highlights">
+            <div class="highlight-item">
+              <strong>Verified</strong>
+              <span>Corporate Email</span>
+            </div>
+            <div class="highlight-item">
+              <strong>Commuter / Driver</strong>
+              <span>Dynamic Role</span>
+            </div>
+            <div class="highlight-item">
+              <strong>Protected</strong>
+              <span>Hashed Credentials</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Registration Card -->
+        <div class="auth-panel">
+          <div class="auth-panel-head">
+            <h2>Employee Registration</h2>
+            <p>All fields marked with <span class="req">*</span> are required.</p>
+          </div>
+
+          <form class="login-form" id="register-form" action="#" method="post">
+            <div class="status-banner" id="register-status" role="status" aria-live="polite"></div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="full-name">Full Name <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="full-name"
+                  name="full_name"
+                  placeholder="Nisha Pandey"
+                  maxlength="100"
+                  autocomplete="name"
+                  required
+                />
+                <span class="hint">Your corporate legal name.</span>
+              </div>
+
+              <div class="field">
+                <label for="reg-emp-id">Employee ID <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="reg-emp-id"
+                  name="employeeId"
+                  placeholder="EMP-1024"
+                  pattern="[A-Za-z0-9-]{4,12}"
+                  title="Enter 4 to 12 alphanumeric characters or hyphens (e.g., EMP-1024)."
+                  required
+                />
+                <span class="hint">4–12 characters (e.g., EMP-1024).</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="emp-email">Company Email <span class="req">*</span></label>
+              <input
+                type="email"
+                id="emp-email"
+                name="emp_email"
+                placeholder="name@company.com"
+                maxlength="100"
+                autocomplete="email"
+                required
+              />
+              <span class="hint">Used for domain verification and system login.</span>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="phone-no">Phone Number <span class="req">*</span></label>
+                <input
+                  type="tel"
+                  id="phone-no"
+                  name="phone_no"
+                  placeholder="+91 9876543210"
+                  pattern="[+]?[0-9\s-]{10,15}"
+                  maxlength="15"
+                  autocomplete="tel"
+                  title="Enter a valid 10 to 15 character phone number."
+                  required
+                />
+                <span class="hint">10–15 digits for ride coordination.</span>
+              </div>
+
+              <div class="field">
+                <label for="department">Department</label>
+                <select id="department" name="department">
+                  <option value="">Select department</option>
+                  <option value="Engineering">Engineering</option>
+                  <option value="Product">Product</option>
+                  <option value="HR">Human Resources (HR)</option>
+                  <option value="Finance">Finance</option>
+                  <option value="Operations">Operations</option>
+                  <option value="Sales">Sales &amp; Marketing</option>
+                </select>
+                <span class="hint">Optional organizational unit.</span>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="reg-password">Password <span class="req">*</span></label>
+                <input
+                  type="password"
+                  id="reg-password"
+                  name="password"
+                  placeholder="Minimum 8 characters"
+                  minlength="8"
+                  maxlength="64"
+                  autocomplete="new-password"
+                  required
+                />
+                <span class="hint">8–64 characters required.</span>
+              </div>
+
+              <div class="field">
+                <label for="confirm-password">Confirm Password <span class="req">*</span></label>
+                <input
+                  type="password"
+                  id="confirm-password"
+                  name="confirm_password"
+                  placeholder="Re-enter password"
+                  minlength="8"
+                  maxlength="64"
+                  autocomplete="new-password"
+                  required
+                />
+                <span class="hint" id="confirm-hint">Must match password above.</span>
+              </div>
+            </div>
+
+            <label class="check-field">
+              <input type="checkbox" name="accept_terms" required />
+              <span>
+                I confirm I am an active employee of the organization and agree to follow
+                SahYatra carpooling safety and conduct guidelines.
+              </span>
+            </label>
+
+            <button type="submit" class="btn btn-cyan btn-full">Create Employee Account</button>
+          </form>
+
+          <p class="auth-switch">
+            Already verified? <a href="index.html#login">Sign in to Employee Portal</a>
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <p><strong>SahYatra</strong> — Employee Route Matching &amp; Carpooling System</p>
+      <p class="footer-meta">Innovator Group (Group 76) &bull; MES IMCC, Pune</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const form = document.getElementById('register-form');
+      const password = document.getElementById('reg-password');
+      const confirmPassword = document.getElementById('confirm-password');
+      const confirmHint = document.getElementById('confirm-hint');
+      const statusBanner = document.getElementById('register-status');
+
+      function syncPasswordMatch() {
+        if (!confirmPassword.value) {
+          confirmPassword.setCustomValidity('');
+          confirmHint.textContent = 'Must match password above.';
+          return;
+        }
+        if (confirmPassword.value !== password.value) {
+          confirmPassword.setCustomValidity('Passwords do not match.');
+          confirmHint.textContent = 'Passwords do not match.';
+        } else {
+          confirmPassword.setCustomValidity('');
+          confirmHint.textContent = 'Passwords match.';
+        }
+      }
+
+      password.addEventListener('input', syncPasswordMatch);
+      confirmPassword.addEventListener('input', syncPasswordMatch);
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        syncPasswordMatch();
+        if (!form.reportValidity()) {
+          return;
+        }
+        const email = document.getElementById('emp-email').value.trim();
+        statusBanner.textContent =
+          'Registration details validated for ' +
+          email +
+          '. Connect the backend API to complete corporate email verification.';
+        statusBanner.classList.remove('is-error');
+        statusBanner.classList.add('is-visible');
+      });
+    })();
+  </script>
+</body>
+</html>
