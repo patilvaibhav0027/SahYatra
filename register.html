@@ -103,11 +103,13 @@
                 id="emp-email"
                 name="emp_email"
                 placeholder="name@company.com"
+                pattern="[^\s@]+@[^\s@]+\.[^\s@]+"
+                title="Email must include @ and . (e.g., name@company.com)."
                 maxlength="100"
                 autocomplete="email"
                 required
               />
-              <span class="hint">Used for domain verification and system login.</span>
+              <span class="hint">Use your official organization email.</span>
             </div>
 
             <div class="field-row">
@@ -201,13 +203,20 @@
     </div>
   </footer>
 
+  <script src="app.js"></script>
   <script>
     (function () {
       const form = document.getElementById('register-form');
+      const fullNameInput = document.getElementById('full-name');
+      const empIdInput = document.getElementById('reg-emp-id');
+      const emailInput = document.getElementById('emp-email');
+      const phoneInput = document.getElementById('phone-no');
+      const deptInput = document.getElementById('department');
       const password = document.getElementById('reg-password');
       const confirmPassword = document.getElementById('confirm-password');
       const confirmHint = document.getElementById('confirm-hint');
       const statusBanner = document.getElementById('register-status');
+      const V = window.SahYatraValidate;
 
       function syncPasswordMatch() {
         if (!confirmPassword.value) {
@@ -227,19 +236,92 @@
       password.addEventListener('input', syncPasswordMatch);
       confirmPassword.addEventListener('input', syncPasswordMatch);
 
-      form.addEventListener('submit', function (event) {
+      [fullNameInput, empIdInput, emailInput, phoneInput, password].forEach(function (el) {
+        el.addEventListener('input', function () {
+          el.setCustomValidity('');
+        });
+      });
+
+      form.addEventListener('submit', async function (event) {
         event.preventDefault();
         syncPasswordMatch();
+
+        const fullName = V.cleanText(fullNameInput.value);
+        const empId = V.cleanText(empIdInput.value).toUpperCase();
+        const email = V.cleanText(emailInput.value).toLowerCase();
+        const phone = V.cleanText(phoneInput.value);
+
+        fullNameInput.setCustomValidity(
+          V.isMeaningfulText(fullName, 2) ? '' : 'Enter your full name (at least 2 valid characters).'
+        );
+        empIdInput.setCustomValidity(
+          V.isValidEmpId(empId) ? '' : 'Enter 4 to 12 alphanumeric characters or hyphens.'
+        );
+        emailInput.setCustomValidity(
+          V.isValidEmail(email) ? '' : 'Email must contain @ and . (e.g., name@company.com).'
+        );
+        phoneInput.setCustomValidity(
+          V.isValidPhone(phone) ? '' : 'Enter a valid 10–15 digit phone number.'
+        );
+        password.setCustomValidity(
+          V.isStrongPassword(password.value)
+            ? ''
+            : 'Password must be 8–64 characters and contain at least one letter and one number.'
+        );
+
         if (!form.reportValidity()) {
+          statusBanner.textContent = 'Please correct the highlighted registration fields.';
+          statusBanner.classList.add('is-error', 'is-visible');
           return;
         }
-        const email = document.getElementById('emp-email').value.trim();
+
+        const state = window.SahYatraStore.load();
+        const duplicate = (state.registered_users || []).some(function (u) {
+          return u.emp_email.toLowerCase() === email || u.employeeId.toUpperCase() === empId;
+        });
+
+        if (duplicate) {
+          statusBanner.textContent =
+            'An employee account with this Employee ID or Company Email is already registered.';
+          statusBanner.classList.add('is-error', 'is-visible');
+          return;
+        }
+
+        const newUser = {
+          employeeId: empId,
+          full_name: fullName,
+          emp_email: email,
+          phone_no: phone,
+          department: deptInput.value || 'General',
+        };
+        state.registered_users.push(newUser);
+        state.user = Object.assign({}, state.user, newUser, { is_verified: true, signed_in: true });
+        window.SahYatraStore.save(state);
+        window.SahYatraStore.addHistory(
+          'Account',
+          'Employee Account Registered',
+          fullName + ' (' + empId + ', ' + email + ') registered and verified.',
+          'Verified'
+        );
+
         statusBanner.textContent =
-          'Registration details validated for ' +
-          email +
-          '. Connect the backend API to complete corporate email verification.';
+          'Account registered for ' + fullName + ' (' + email + ').';
         statusBanner.classList.remove('is-error');
         statusBanner.classList.add('is-visible');
+
+        await window.SahYatraModal.alert({
+          kicker: 'Module 01 • Registration Complete',
+          title: 'Corporate Account Created',
+          message: 'Your employee account has been registered and recorded in your profile history.',
+          details: [
+            'Name: ' + fullName,
+            'Employee ID: ' + empId,
+            'Email: ' + email,
+            'Department: ' + (deptInput.value || 'General'),
+          ],
+          confirmText: 'Go to Profile',
+        });
+        window.location.href = 'profile.html';
       });
     })();
   </script>
