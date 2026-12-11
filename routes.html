@@ -220,6 +220,17 @@
           <article class="panel-card">
             <div class="panel-head">
               <div>
+                <h2>Route Corridor Preview</h2>
+                <p>Simulated path preview from your pickup area to office destination.</p>
+              </div>
+              <span class="badge badge-soft">Preview Map</span>
+            </div>
+            <div id="route-map-preview"></div>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-head">
+              <div>
                 <h2>Saved Commute Routes</h2>
                 <p>Your active route profile used by the matching engine.</p>
               </div>
@@ -320,9 +331,16 @@
     </div>
   </footer>
 
+  <script src="app.js"></script>
   <script>
     (function () {
+      const Store = window.SahYatraStore;
+      const V = window.SahYatraValidate;
+      const Modal = window.SahYatraModal;
+      const MapUI = window.SahYatraMap;
+
       const routeForm = document.getElementById('route-form');
+      const zoneInput = document.getElementById('service-zone');
       const startInput = document.getElementById('start-location');
       const destInput = document.getElementById('dest-location');
       const timeInput = document.getElementById('preferred-time');
@@ -336,23 +354,75 @@
       const activeWindow = document.getElementById('active-window');
       const matchesList = document.getElementById('matches-list');
       const matchCount = document.getElementById('match-count');
+      const mapPreviewContainer = document.getElementById('route-map-preview');
 
-      function formatTime12h(time24) {
-        const parts = time24.split(':');
-        if (parts.length !== 2) {
-          return time24;
+      function renderSavedRoutes() {
+        const state = Store.load();
+        const routes = state.routes || [];
+        savedRoutesList.innerHTML = '';
+
+        routes.forEach(function (rt) {
+          const card = document.createElement('div');
+          card.className = 'data-card';
+
+          const top = document.createElement('div');
+          top.className = 'data-card-top';
+
+          const info = document.createElement('div');
+          const heading = document.createElement('h3');
+          heading.textContent = rt.start_location + ' \u2192 ' + rt.destination_location;
+          const meta = document.createElement('p');
+          meta.className = 'data-meta';
+          meta.textContent = V.formatTime12h(rt.preferred_time) + ' \u2022 ' + (rt.days || []).join(', ');
+          const sub = document.createElement('p');
+          sub.className = 'data-sub';
+          sub.textContent =
+            'GPS: ' +
+            rt.start_lat +
+            ', ' +
+            rt.start_lng +
+            ' \u2022 ' +
+            (rt.is_visible ? 'Corridor preview shared' : 'Turn-by-turn locked until confirmation');
+
+          info.appendChild(heading);
+          info.appendChild(meta);
+          info.appendChild(sub);
+
+          const badge = document.createElement('span');
+          badge.className = 'badge badge-dark';
+          badge.textContent = rt.primary ? 'Primary' : 'Saved';
+
+          top.appendChild(info);
+          top.appendChild(badge);
+          card.appendChild(top);
+          savedRoutesList.appendChild(card);
+        });
+
+        savedRoutesCount.textContent = String(routes.length);
+        if (routes[0]) {
+          activeWindow.textContent = V.formatTime12h(routes[0].preferred_time);
+          MapUI.mount(mapPreviewContainer, {
+            startLabel: routes[0].start_location,
+            pickupLabel: routes[0].start_location,
+            dropLabel: routes[0].destination_location,
+            vehicleType: 'Four-Wheeler',
+            driverName: state.user.full_name,
+            rideStatus: 'Preview',
+          });
         }
-        let hour = Number(parts[0]);
-        const minute = parts[1];
-        const suffix = hour >= 12 ? 'PM' : 'AM';
-        hour = hour % 12 || 12;
-        return String(hour).padStart(2, '0') + ':' + minute + ' ' + suffix;
       }
 
       function validateRouteInputs() {
-        const startVal = startInput.value.trim().toLowerCase();
-        const destVal = destInput.value.trim().toLowerCase();
-        if (startVal && destVal && startVal === destVal) {
+        const startVal = V.cleanText(startInput.value);
+        const destVal = V.cleanText(destInput.value);
+
+        startInput.setCustomValidity(
+          V.isMeaningfulText(startVal, 3) ? '' : 'Enter a valid pickup location (at least 3 characters).'
+        );
+
+        if (!V.isMeaningfulText(destVal, 3)) {
+          destInput.setCustomValidity('Enter a valid office destination (at least 3 characters).');
+        } else if (startVal && destVal && startVal.toLowerCase() === destVal.toLowerCase()) {
           destInput.setCustomValidity('Office destination must be different from home pickup location.');
         } else {
           destInput.setCustomValidity('');
@@ -362,7 +432,7 @@
       startInput.addEventListener('input', validateRouteInputs);
       destInput.addEventListener('input', validateRouteInputs);
 
-      routeForm.addEventListener('submit', function (event) {
+      routeForm.addEventListener('submit', async function (event) {
         event.preventDefault();
         validateRouteInputs();
 
@@ -383,63 +453,80 @@
         daysHint.style.color = '';
 
         if (!routeForm.reportValidity()) {
+          statusBanner.textContent = 'Please fix the highlighted route validation fields.';
+          statusBanner.classList.add('is-error', 'is-visible');
           return;
         }
 
-        const startText = startInput.value.trim();
-        const destText = destInput.value.trim();
-        const timeFormatted = formatTime12h(timeInput.value);
+        const startText = V.cleanText(startInput.value);
+        const destText = V.cleanText(destInput.value);
+        const timeVal = timeInput.value;
         const lat = startLatInput.value || '18.5074';
         const lng = startLngInput.value || '73.8077';
-        const visibilityText =
-          visibilityInput.value === 'true'
-            ? 'Corridor preview shared with matches'
-            : 'Turn-by-turn locked until confirmation';
+        const isVisible = visibilityInput.value === 'true';
 
-        const card = document.createElement('div');
-        card.className = 'data-card';
+        const state = Store.load();
+        const duplicate = (state.routes || []).some(function (r) {
+          return (
+            r.start_location.toLowerCase() === startText.toLowerCase() &&
+            r.destination_location.toLowerCase() === destText.toLowerCase() &&
+            r.preferred_time === timeVal
+          );
+        });
 
-        const top = document.createElement('div');
-        top.className = 'data-card-top';
+        if (duplicate) {
+          statusBanner.textContent = 'This exact route and preferred departure time is already saved.';
+          statusBanner.classList.add('is-error', 'is-visible');
+          return;
+        }
 
-        const info = document.createElement('div');
-        const heading = document.createElement('h3');
-        heading.textContent = startText + ' \u2192 ' + destText;
-        const meta = document.createElement('p');
-        meta.className = 'data-meta';
-        meta.textContent = timeFormatted + ' \u2022 ' + selectedDays.join(', ');
-        const sub = document.createElement('p');
-        sub.className = 'data-sub';
-        sub.textContent = 'GPS: ' + lat + ', ' + lng + ' \u2022 ' + visibilityText;
+        state.routes.unshift({
+          id: 'RT-' + Date.now(),
+          service_zone: zoneInput.value,
+          start_location: startText,
+          start_lat: lat,
+          start_lng: lng,
+          destination_location: destText,
+          preferred_time: timeVal,
+          is_visible: isVisible,
+          days: selectedDays,
+          primary: false,
+        });
+        Store.save(state);
+        Store.addHistory(
+          'Route',
+          'Commute Route Saved',
+          startText + ' \u2192 ' + destText + ' at ' + V.formatTime12h(timeVal) + ' (' + selectedDays.join(', ') + ').',
+          'Active'
+        );
 
-        info.appendChild(heading);
-        info.appendChild(meta);
-        info.appendChild(sub);
+        renderSavedRoutes();
 
-        const badge = document.createElement('span');
-        badge.className = 'badge badge-dark';
-        badge.textContent = 'Updated';
-
-        top.appendChild(info);
-        top.appendChild(badge);
-        card.appendChild(top);
-
-        savedRoutesList.prepend(card);
-        savedRoutesCount.textContent = String(savedRoutesList.querySelectorAll('.data-card').length);
-        activeWindow.textContent = timeFormatted;
-
-        // Refresh displayed destination/time in top match preview
         const firstMeta = matchesList.querySelector('.data-meta');
         if (firstMeta) {
-          firstMeta.textContent = startText + ' Corridor \u2192 ' + destText + ' \u2022 ' + timeFormatted;
+          firstMeta.textContent = startText + ' Corridor \u2192 ' + destText + ' \u2022 ' + V.formatTime12h(timeVal);
         }
         matchCount.textContent = String(matchesList.querySelectorAll('.data-card').length);
 
         statusBanner.textContent =
-          'Route saved (' + startText + ' \u2192 ' + destText + '). Matching results updated.';
+          'Route saved (' + startText + ' \u2192 ' + destText + '). Matching results & preview updated.';
         statusBanner.classList.remove('is-error');
         statusBanner.classList.add('is-visible');
+
+        await Modal.alert({
+          kicker: 'Module 02 • Route Saved',
+          title: 'Route & Matches Updated',
+          message: 'Your commute route is validated and available for scheduling and matching.',
+          details: [
+            'From: ' + startText,
+            'To: ' + destText,
+            'Departure: ' + V.formatTime12h(timeVal),
+            'Days: ' + selectedDays.join(', '),
+          ],
+        });
       });
+
+      renderSavedRoutes();
     })();
   </script>
 </body>
