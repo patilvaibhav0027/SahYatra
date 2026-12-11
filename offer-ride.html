@@ -19,6 +19,7 @@
         <a href="routes.html">Routes</a>
         <a href="rides.html">Find Rides</a>
         <a href="offer-ride.html" class="is-active">Offer Ride</a>
+        <a href="register.html">Register</a>
         <a href="profile.html">Profile</a>
         <a href="index.html#login" class="nav-cta">Sign Out</a>
       </nav>
@@ -31,12 +32,12 @@
       <div class="container">
         <div class="profile-summary-card">
           <div class="profile-identity">
-            <div class="avatar-circle">NP</div>
+            <div class="avatar-circle" id="driver-avatar">NP</div>
             <div>
               <p class="hero-kicker">Module 03 &bull; Driver Trip Hosting</p>
               <h1>Offer a Ride &amp; Manage Requests</h1>
-              <p class="profile-meta">
-                Nisha Pandey (EMP-1024) &bull; Publish open seats, review pickup requests, and manage trip states.
+              <p class="profile-meta" id="driver-meta">
+                Nisha Pandey (EMP-1024) &bull; Publish open seats, approve pickup requests, and track trip progress.
               </p>
               <div class="badge-row">
                 <a href="rides.html" class="badge badge-dark">Switch to Commuter View &rarr;</a>
@@ -47,16 +48,16 @@
 
           <div class="profile-stats">
             <div class="stat-pill">
-              <strong id="hosted-rides-count">2</strong>
+              <strong id="hosted-rides-count">0</strong>
               <span>Hosted Rides</span>
             </div>
             <div class="stat-pill">
-              <strong id="pending-req-count">2</strong>
+              <strong id="pending-req-count">0</strong>
               <span>Pending Requests</span>
             </div>
             <div class="stat-pill">
-              <strong id="confirmed-seats-count">1</strong>
-              <span>Confirmed Seats</span>
+              <strong id="confirmed-seats-count">0</strong>
+              <span>Accepted / Confirmed</span>
             </div>
           </div>
         </div>
@@ -66,7 +67,7 @@
     <!-- Main Workspace -->
     <section class="page-band">
       <div class="container profile-grid">
-        <!-- Left Column: Publish Ride Form -->
+        <!-- Left Column: Publish Ride Form + Driver Live Route Map -->
         <div class="profile-stack">
           <article class="panel-card">
             <div class="panel-head">
@@ -82,29 +83,13 @@
 
               <div class="field">
                 <label for="ride-vehicle">Registered Vehicle <span class="req">*</span></label>
-                <select id="ride-vehicle" name="vehicle_id" required>
-                  <option value="">Select vehicle</option>
-                  <option value="Honda City ZX (MH12AB1234)" data-type="Four-Wheeler" data-max="3" selected>
-                    Honda City ZX &mdash; MH12AB1234 (Four-Wheeler, Max 3 seats)
-                  </option>
-                  <option value="Honda Activa 6G (MH12CD5678)" data-type="Two-Wheeler" data-max="1">
-                    Honda Activa 6G &mdash; MH12CD5678 (Two-Wheeler, Max 1 seat)
-                  </option>
-                </select>
-                <span class="hint">Only verified vehicles from your profile can host rides.</span>
+                <select id="ride-vehicle" name="vehicle_id" required></select>
+                <span class="hint">Synced from your Profile registered vehicles.</span>
               </div>
 
               <div class="field">
                 <label for="ride-route">Route / Corridor <span class="req">*</span></label>
-                <select id="ride-route" name="route_id" required>
-                  <option value="">Select saved route</option>
-                  <option value="Kothrud, Paud Road → Hinjewadi Phase 2 Campus" selected>
-                    Kothrud, Paud Road &rarr; Hinjewadi Phase 2 Campus
-                  </option>
-                  <option value="Hinjewadi Phase 2 Campus → Kothrud, Paud Road">
-                    Hinjewadi Phase 2 Campus &rarr; Kothrud, Paud Road (Return)
-                  </option>
-                </select>
+                <select id="ride-route" name="route_id" required></select>
                 <span class="hint">Need a new corridor? Configure it in Route Management.</span>
               </div>
 
@@ -115,11 +100,9 @@
                     type="date"
                     id="departure-date"
                     name="departure_date"
-                    value="2026-12-04"
-                    min="2026-12-03"
                     required
                   />
-                  <span class="hint">Scheduled trip date.</span>
+                  <span class="hint">Must be today or a future date.</span>
                 </div>
 
                 <div class="field">
@@ -131,7 +114,7 @@
                     value="09:00"
                     required
                   />
-                  <span class="hint">Planned start time.</span>
+                  <span class="hint">Must be in the future if scheduled today.</span>
                 </div>
               </div>
 
@@ -146,7 +129,7 @@
                     maxlength="255"
                     required
                   />
-                  <span class="hint">Key stops along your route.</span>
+                  <span class="hint">Comma-separated stops along your route.</span>
                 </div>
 
                 <div class="field">
@@ -157,76 +140,42 @@
                     name="available_seats"
                     value="3"
                     min="1"
-                    max="3"
+                    max="6"
                     required
                   />
-                  <span class="hint" id="driver-seat-hint">Up to 3 seats for selected vehicle.</span>
+                  <span class="hint" id="driver-seat-hint">Select a vehicle to see seat limits.</span>
                 </div>
               </div>
 
               <button type="submit" class="btn btn-cyan btn-full">Publish Ride</button>
             </form>
           </article>
+
+          <!-- Live Driver Fake Map Path Animation -->
+          <article class="panel-card" id="driver-map-panel">
+            <div class="panel-head">
+              <div>
+                <h2>Hosted Ride Live Route</h2>
+                <p>Animated Car or Bike along your active Pickup &rarr; Drop path.</p>
+              </div>
+              <span class="badge badge-dark">Fake Map Preview</span>
+            </div>
+            <div id="driver-route-map"></div>
+          </article>
         </div>
 
-        <!-- Right Column: Hosted Rides & Incoming Requests -->
+        <!-- Right Column: Hosted Rides, Incoming Requests & Scheduling History -->
         <div class="profile-stack">
           <article class="panel-card">
             <div class="panel-head">
               <div>
                 <h2>My Hosted Rides</h2>
-                <p>Update trip progress (`Scheduled`, `Ongoing`, `Completed`, `Cancelled`).</p>
+                <p>Update trip progress (Scheduled, Ongoing, Completed, Rescheduled, Cancelled).</p>
               </div>
               <span class="badge badge-dark">Trip Control</span>
             </div>
 
-            <div class="item-stack" id="hosted-rides-list">
-              <div class="data-card hosted-ride-card" data-ride-status="Scheduled">
-                <div class="data-card-top">
-                  <div>
-                    <h3>Kothrud, Paud Road &rarr; Hinjewadi Phase 2 Campus</h3>
-                    <p class="data-meta">
-                      Honda City ZX (MH12AB1234) &bull; 2026-12-04, 09:00 AM
-                    </p>
-                    <p class="data-sub">
-                      Pickups: Vanaz Corner, Chandni Chowk &bull; <strong>3 seats</strong> available
-                    </p>
-                  </div>
-                  <span class="badge badge-cyan ride-status-badge">Scheduled</span>
-                </div>
-                <div class="data-actions">
-                  <button type="button" class="btn btn-sm btn-black ride-action-btn" data-next="Ongoing">
-                    Start Ride
-                  </button>
-                  <button type="button" class="btn btn-sm btn-cyan-soft ride-action-btn" data-next="Rescheduled">
-                    Reschedule
-                  </button>
-                  <button type="button" class="btn btn-sm btn-danger-soft ride-action-btn" data-next="Cancelled">
-                    Cancel Ride
-                  </button>
-                </div>
-              </div>
-
-              <div class="data-card hosted-ride-card" data-ride-status="Ongoing">
-                <div class="data-card-top">
-                  <div>
-                    <h3>Hinjewadi Phase 2 Campus &rarr; Kothrud, Paud Road</h3>
-                    <p class="data-meta">
-                      Honda City ZX (MH12AB1234) &bull; 2026-12-03, 06:30 PM
-                    </p>
-                    <p class="data-sub">
-                      Pickups: Wakad Bridge, Bavdhan &bull; <strong>1 seat</strong> remaining
-                    </p>
-                  </div>
-                  <span class="badge badge-warn ride-status-badge">Ongoing</span>
-                </div>
-                <div class="data-actions">
-                  <button type="button" class="btn btn-sm btn-cyan ride-action-btn" data-next="Completed">
-                    Mark Completed
-                  </button>
-                </div>
-              </div>
-            </div>
+            <div class="item-stack" id="hosted-rides-list"></div>
           </article>
 
           <article class="panel-card">
@@ -238,68 +187,18 @@
               <span class="badge badge-cyan">Approval Queue</span>
             </div>
 
-            <div class="item-stack" id="incoming-requests-list">
-              <div class="data-card incoming-req-card" data-req-state="Pending">
-                <div class="data-card-top">
-                  <div>
-                    <h3>Vaibhav Patil &bull; Kothrud &rarr; Hinjewadi</h3>
-                    <p class="data-meta">
-                      Pickup Point: Chandni Chowk &bull; 2026-12-04, 09:00 AM
-                    </p>
-                    <p class="data-sub req-confirm-line">
-                      Driver Confirmed: No &bull; Commuter Confirmed: No
-                    </p>
-                  </div>
-                  <span class="badge badge-warn req-status-badge">Pending</span>
-                </div>
-                <div class="data-actions">
-                  <button type="button" class="btn btn-sm btn-cyan accept-req-btn">
-                    Accept &amp; Confirm
-                  </button>
-                  <button type="button" class="btn btn-sm btn-danger-soft reject-req-btn">
-                    Reject
-                  </button>
-                </div>
-              </div>
+            <div class="item-stack" id="incoming-requests-list"></div>
+          </article>
 
-              <div class="data-card incoming-req-card" data-req-state="Pending">
-                <div class="data-card-top">
-                  <div>
-                    <h3>Sneha Joshi &bull; Kothrud &rarr; Hinjewadi</h3>
-                    <p class="data-meta">
-                      Pickup Point: Vanaz Corner &bull; 2026-12-04, 09:00 AM
-                    </p>
-                    <p class="data-sub req-confirm-line">
-                      Driver Confirmed: No &bull; Commuter Confirmed: No
-                    </p>
-                  </div>
-                  <span class="badge badge-warn req-status-badge">Pending</span>
-                </div>
-                <div class="data-actions">
-                  <button type="button" class="btn btn-sm btn-cyan accept-req-btn">
-                    Accept &amp; Confirm
-                  </button>
-                  <button type="button" class="btn btn-sm btn-danger-soft reject-req-btn">
-                    Reject
-                  </button>
-                </div>
+          <article class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Scheduling History Log</h2>
+                <p>Recent rides published, status changes, and approvals.</p>
               </div>
-
-              <div class="data-card incoming-req-card" data-req-state="Confirmed">
-                <div class="data-card-top">
-                  <div>
-                    <h3>Rohan Kulkarni &bull; Hinjewadi &rarr; Kothrud</h3>
-                    <p class="data-meta">
-                      Pickup Point: Wakad Bridge &bull; 2026-12-03, 06:30 PM
-                    </p>
-                    <p class="data-sub req-confirm-line">
-                      Driver Confirmed: Yes &bull; Commuter Confirmed: Yes
-                    </p>
-                  </div>
-                  <span class="badge badge-dark req-status-badge">Confirmed</span>
-                </div>
-              </div>
+              <a href="profile.html#history-panel" class="btn btn-sm btn-cyan-soft">Full History</a>
             </div>
+            <div class="history-list" id="driver-history-list"></div>
           </article>
         </div>
       </div>
@@ -314,183 +213,781 @@
     </div>
   </footer>
 
+  <script src="app.js"></script>
   <script>
     (function () {
+      const Store = window.SahYatraStore;
+      const V = window.SahYatraValidate;
+      const Modal = window.SahYatraModal;
+      const MapUI = window.SahYatraMap;
+
       const publishForm = document.getElementById('publish-ride-form');
       const vehicleSelect = document.getElementById('ride-vehicle');
+      const routeSelect = document.getElementById('ride-route');
+      const dateInput = document.getElementById('departure-date');
+      const timeInput = document.getElementById('departure-time');
+      const pickupPointsInput = document.getElementById('pickup-points');
       const openSeatsInput = document.getElementById('open-seats');
       const seatHint = document.getElementById('driver-seat-hint');
       const publishStatus = document.getElementById('publish-status');
+
       const hostedRidesList = document.getElementById('hosted-rides-list');
       const hostedRidesCount = document.getElementById('hosted-rides-count');
       const incomingRequestsList = document.getElementById('incoming-requests-list');
       const pendingReqCount = document.getElementById('pending-req-count');
       const confirmedSeatsCount = document.getElementById('confirmed-seats-count');
+      const driverMapContainer = document.getElementById('driver-route-map');
+      const driverHistoryList = document.getElementById('driver-history-list');
 
-      function updateDriverStats() {
-        const activeRides = Array.from(
-          hostedRidesList.querySelectorAll('.hosted-ride-card')
-        ).filter(function (c) {
-          return c.dataset.rideStatus !== 'Cancelled';
-        }).length;
-        hostedRidesCount.textContent = String(activeRides);
-
-        const pendingReqs = incomingRequestsList.querySelectorAll(
-          '.incoming-req-card[data-req-state="Pending"]'
-        ).length;
-        pendingReqCount.textContent = String(pendingReqs);
-
-        const confirmedReqs = incomingRequestsList.querySelectorAll(
-          '.incoming-req-card[data-req-state="Accepted"], .incoming-req-card[data-req-state="Confirmed"]'
-        ).length;
-        confirmedSeatsCount.textContent = String(confirmedReqs);
+      // Set dynamic minimum date = today
+      const todayDate = new Date();
+      const todayIso =
+        todayDate.getFullYear() +
+        '-' +
+        String(todayDate.getMonth() + 1).padStart(2, '0') +
+        '-' +
+        String(todayDate.getDate()).padStart(2, '0');
+      dateInput.min = todayIso;
+      if (!dateInput.value) {
+        const tomorrow = new Date(todayDate);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        dateInput.value =
+          tomorrow.getFullYear() +
+          '-' +
+          String(tomorrow.getMonth() + 1).padStart(2, '0') +
+          '-' +
+          String(tomorrow.getDate()).padStart(2, '0');
       }
 
-      vehicleSelect.addEventListener('change', function () {
+      function badgeClassForRide(status) {
+        if (status === 'Scheduled') {
+          return 'badge badge-cyan ride-status-badge';
+        }
+        if (status === 'Ongoing') {
+          return 'badge badge-warn ride-status-badge';
+        }
+        if (status === 'Completed') {
+          return 'badge badge-dark ride-status-badge';
+        }
+        if (status === 'Cancelled') {
+          return 'badge badge-err ride-status-badge';
+        }
+        return 'badge badge-soft ride-status-badge';
+      }
+
+      function badgeClassForReq(status) {
+        if (status === 'Confirmed') {
+          return 'badge badge-dark req-status-badge';
+        }
+        if (status === 'Accepted') {
+          return 'badge badge-cyan req-status-badge';
+        }
+        if (status === 'Pending') {
+          return 'badge badge-warn req-status-badge';
+        }
+        return 'badge badge-err req-status-badge';
+      }
+
+      function populateDropdowns() {
+        const state = Store.load();
+        const vehicles = state.vehicles || [];
+        vehicleSelect.innerHTML = '';
+
+        if (vehicles.length === 0) {
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = 'No registered vehicle — add one in Profile';
+          vehicleSelect.appendChild(opt);
+        } else {
+          vehicles.forEach(function (v) {
+            const opt = document.createElement('option');
+            opt.value = v.id;
+            opt.dataset.type = v.vehicle_type;
+            opt.dataset.max = String(v.seating_capacity);
+            opt.textContent =
+              v.vehicle_model +
+              ' \u2014 ' +
+              v.registration_number +
+              ' (' +
+              v.vehicle_type +
+              ', Max ' +
+              v.seating_capacity +
+              (v.seating_capacity === 1 ? ' seat)' : ' seats)');
+            vehicleSelect.appendChild(opt);
+          });
+        }
+
+        routeSelect.innerHTML = '';
+        (state.routes || []).forEach(function (rt) {
+          const opt = document.createElement('option');
+          opt.value = rt.start_location + '||' + rt.destination_location;
+          opt.textContent = rt.start_location + ' \u2192 ' + rt.destination_location;
+          routeSelect.appendChild(opt);
+        });
+        // Add return corridor option from primary route
+        if (state.routes && state.routes[0]) {
+          const r0 = state.routes[0];
+          const retOpt = document.createElement('option');
+          retOpt.value = r0.destination_location + '||' + r0.start_location;
+          retOpt.textContent = r0.destination_location + ' \u2192 ' + r0.start_location + ' (Return)';
+          routeSelect.appendChild(retOpt);
+        }
+
+        syncSeatLimit();
+      }
+
+      function syncSeatLimit() {
         const selected = vehicleSelect.options[vehicleSelect.selectedIndex];
-        const maxSeats = Number(selected.dataset.max || 6);
-        openSeatsInput.max = String(maxSeats);
-        if (Number(openSeatsInput.value) > maxSeats) {
-          openSeatsInput.value = String(maxSeats);
+        const maxSeats = Number((selected && selected.dataset.max) || 1);
+        const type = (selected && selected.dataset.type) || 'Four-Wheeler';
+        const effectiveMax = type === 'Two-Wheeler' ? 1 : Math.min(6, maxSeats);
+        openSeatsInput.max = String(effectiveMax);
+        if (!openSeatsInput.value || Number(openSeatsInput.value) > effectiveMax) {
+          openSeatsInput.value = String(effectiveMax);
         }
         seatHint.textContent =
-          'Up to ' + maxSeats + (maxSeats === 1 ? ' seat' : ' seats') + ' for selected vehicle.';
-      });
+          'Up to ' + effectiveMax + (effectiveMax === 1 ? ' seat' : ' seats') + ' for ' + type + '.';
+      }
 
-      publishForm.addEventListener('submit', function (event) {
+      function mountDriverMap(ride, customPickup) {
+        if (!ride) {
+          driverMapContainer.innerHTML =
+            '<div class="empty-note">Publish or accept a ride to preview the animated Pickup \u2192 Drop route path.</div>';
+          return;
+        }
+        MapUI.mount(driverMapContainer, {
+          startLabel: ride.startLocation,
+          pickupLabel: customPickup || ride.pickupPoints.split(',')[0].trim() || ride.startLocation,
+          dropLabel: ride.destination,
+          vehicleType: ride.vehicleType,
+          driverName: ride.driverName,
+          rideStatus: ride.status,
+        });
+      }
+
+      function renderHostedRides() {
+        const state = Store.load();
+        const hosted = (state.rides || []).filter(function (r) {
+          return r.isMine;
+        });
+
+        hostedRidesList.innerHTML = '';
+        let activeCount = 0;
+        let previewRide = null;
+
+        if (hosted.length === 0) {
+          hostedRidesList.innerHTML = '<div class="empty-note">No rides hosted yet. Publish one on the left.</div>';
+        }
+
+        hosted.forEach(function (ride) {
+          if (ride.status !== 'Cancelled') {
+            activeCount += 1;
+          }
+          if (!previewRide && (ride.status === 'Ongoing' || ride.status === 'Scheduled')) {
+            previewRide = ride;
+          }
+
+          const card = document.createElement('div');
+          card.className = 'data-card hosted-ride-card';
+          card.dataset.rideId = ride.id;
+
+          const top = document.createElement('div');
+          top.className = 'data-card-top';
+
+          const info = document.createElement('div');
+          const heading = document.createElement('h3');
+          heading.textContent = ride.startLocation + ' \u2192 ' + ride.destination;
+          const meta = document.createElement('p');
+          meta.className = 'data-meta';
+          meta.textContent =
+            ride.vehicleModel +
+            ' (' +
+            ride.plate +
+            ' \u2022 ' +
+            ride.vehicleType +
+            ') \u2022 ' +
+            ride.departureDate +
+            ', ' +
+            V.formatTime12h(ride.departureTime);
+          const sub = document.createElement('p');
+          sub.className = 'data-sub';
+          sub.textContent =
+            'Pickups: ' +
+            ride.pickupPoints +
+            ' \u2022 ' +
+            ride.availableSeats +
+            (ride.availableSeats === 1 ? ' seat' : ' seats') +
+            ' available';
+
+          info.appendChild(heading);
+          info.appendChild(meta);
+          info.appendChild(sub);
+
+          const badge = document.createElement('span');
+          badge.className = badgeClassForRide(ride.status);
+          badge.textContent = ride.status;
+
+          top.appendChild(info);
+          top.appendChild(badge);
+          card.appendChild(top);
+
+          const actions = document.createElement('div');
+          actions.className = 'data-actions';
+
+          const mapBtn = document.createElement('button');
+          mapBtn.type = 'button';
+          mapBtn.className = 'btn btn-sm btn-cyan-soft preview-ride-map-btn';
+          mapBtn.textContent = 'Animate Route';
+          actions.appendChild(mapBtn);
+
+          if (ride.status === 'Scheduled' || ride.status === 'Rescheduled') {
+            const startBtn = document.createElement('button');
+            startBtn.type = 'button';
+            startBtn.className = 'btn btn-sm btn-black ride-action-btn';
+            startBtn.dataset.next = 'Ongoing';
+            startBtn.textContent = 'Start Ride';
+            actions.appendChild(startBtn);
+
+            const reschedBtn = document.createElement('button');
+            reschedBtn.type = 'button';
+            reschedBtn.className = 'btn btn-sm btn-cyan-soft ride-action-btn';
+            reschedBtn.dataset.next = 'Rescheduled';
+            reschedBtn.textContent = 'Reschedule';
+            actions.appendChild(reschedBtn);
+
+            const cancelBtn = document.createElement('button');
+            cancelBtn.type = 'button';
+            cancelBtn.className = 'btn btn-sm btn-danger-soft ride-action-btn';
+            cancelBtn.dataset.next = 'Cancelled';
+            cancelBtn.textContent = 'Cancel Ride';
+            actions.appendChild(cancelBtn);
+          } else if (ride.status === 'Ongoing') {
+            const completeBtn = document.createElement('button');
+            completeBtn.type = 'button';
+            completeBtn.className = 'btn btn-sm btn-cyan ride-action-btn';
+            completeBtn.dataset.next = 'Completed';
+            completeBtn.textContent = 'Mark Completed';
+            actions.appendChild(completeBtn);
+
+            const cancelBtn = document.createElement('button');
+            cancelBtn.type = 'button';
+            cancelBtn.className = 'btn btn-sm btn-danger-soft ride-action-btn';
+            cancelBtn.dataset.next = 'Cancelled';
+            cancelBtn.textContent = 'Cancel Ride';
+            actions.appendChild(cancelBtn);
+          } else if (ride.status === 'Completed') {
+            const exploreLink = document.createElement('a');
+            exploreLink.href = 'rides.html';
+            exploreLink.className = 'btn btn-sm btn-black';
+            exploreLink.textContent = 'Explore Other Rides';
+            actions.appendChild(exploreLink);
+          }
+
+          card.appendChild(actions);
+          hostedRidesList.appendChild(card);
+        });
+
+        hostedRidesCount.textContent = String(activeCount);
+        mountDriverMap(previewRide || hosted[0]);
+      }
+
+      function renderIncomingRequests() {
+        const state = Store.load();
+        const incoming = (state.requests || []).filter(function (r) {
+          return r.isIncomingForMe;
+        });
+
+        incomingRequestsList.innerHTML = '';
+        let pendingCount = 0;
+        let acceptedCount = 0;
+
+        if (incoming.length === 0) {
+          incomingRequestsList.innerHTML = '<div class="empty-note">No incoming commuter requests yet.</div>';
+        }
+
+        incoming.forEach(function (req) {
+          if (req.status === 'Pending') {
+            pendingCount += 1;
+          }
+          if (req.status === 'Accepted' || req.status === 'Confirmed') {
+            acceptedCount += 1;
+          }
+
+          const card = document.createElement('div');
+          card.className = 'data-card incoming-req-card';
+          card.dataset.reqId = req.id;
+
+          const top = document.createElement('div');
+          top.className = 'data-card-top';
+
+          const info = document.createElement('div');
+          const heading = document.createElement('h3');
+          heading.textContent = req.commuterName + ' \u2022 ' + req.startLocation + ' \u2192 ' + req.destination;
+          const meta = document.createElement('p');
+          meta.className = 'data-meta';
+          meta.textContent =
+            'Pickup Point: ' +
+            req.pickupPoint +
+            ' \u2022 ' +
+            req.departureDate +
+            ', ' +
+            V.formatTime12h(req.departureTime);
+          const sub = document.createElement('p');
+          sub.className = 'data-sub req-confirm-line';
+          sub.textContent =
+            req.status === 'Rejected'
+              ? 'Request declined by driver.'
+              : 'Driver Confirmed: ' +
+                (req.driverConfirmed ? 'Yes' : 'No') +
+                ' \u2022 Commuter Confirmed: ' +
+                (req.commuterConfirmed ? 'Yes' : 'Waiting');
+
+          info.appendChild(heading);
+          info.appendChild(meta);
+          info.appendChild(sub);
+
+          const badge = document.createElement('span');
+          badge.className = badgeClassForReq(req.status);
+          badge.textContent = req.status;
+
+          top.appendChild(info);
+          top.appendChild(badge);
+          card.appendChild(top);
+
+          const actions = document.createElement('div');
+          actions.className = 'data-actions';
+
+          if (req.status === 'Accepted' || req.status === 'Confirmed') {
+            const viewBtn = document.createElement('button');
+            viewBtn.type = 'button';
+            viewBtn.className = 'btn btn-sm btn-cyan-soft view-pickup-map-btn';
+            viewBtn.textContent = 'Show Pickup Path';
+            actions.appendChild(viewBtn);
+
+            const cancelAcceptedBtn = document.createElement('button');
+            cancelAcceptedBtn.type = 'button';
+            cancelAcceptedBtn.className = 'btn btn-sm btn-danger-soft driver-cancel-req-btn';
+            cancelAcceptedBtn.textContent = 'Cancel Seat';
+            actions.appendChild(cancelAcceptedBtn);
+          }
+
+          if (req.status === 'Pending') {
+            const acceptBtn = document.createElement('button');
+            acceptBtn.type = 'button';
+            acceptBtn.className = 'btn btn-sm btn-cyan accept-req-btn';
+            acceptBtn.textContent = 'Accept & Confirm';
+            actions.appendChild(acceptBtn);
+
+            const rejectBtn = document.createElement('button');
+            rejectBtn.type = 'button';
+            rejectBtn.className = 'btn btn-sm btn-danger-soft reject-req-btn';
+            rejectBtn.textContent = 'Reject';
+            actions.appendChild(rejectBtn);
+          }
+
+          if (actions.children.length > 0) {
+            card.appendChild(actions);
+          }
+          incomingRequestsList.appendChild(card);
+        });
+
+        pendingReqCount.textContent = String(pendingCount);
+        confirmedSeatsCount.textContent = String(acceptedCount);
+      }
+
+      function refreshAll() {
+        const state = Store.load();
+        document.getElementById('driver-meta').textContent =
+          state.user.full_name +
+          ' (' +
+          state.user.employeeId +
+          ') \u2022 Publish open seats, approve pickup requests, and track trip progress.';
+        populateDropdowns();
+        renderHostedRides();
+        renderIncomingRequests();
+        Store.renderHistory(driverHistoryList, 'Scheduling');
+      }
+
+      vehicleSelect.addEventListener('change', syncSeatLimit);
+
+      publishForm.addEventListener('submit', async function (event) {
         event.preventDefault();
-        if (!publishForm.reportValidity()) {
+        const state = Store.load();
+
+        if (!state.vehicles || state.vehicles.length === 0) {
+          publishStatus.textContent = 'Please register at least one vehicle in your Profile first.';
+          publishStatus.classList.add('is-error', 'is-visible');
           return;
         }
 
-        const vehicle = vehicleSelect.value;
-        const route = document.getElementById('ride-route').value;
-        const date = document.getElementById('departure-date').value;
-        const time = document.getElementById('departure-time').value;
-        const pickups = document.getElementById('pickup-points').value.trim();
-        const seats = openSeatsInput.value;
+        const selectedVehicle = state.vehicles.find(function (v) {
+          return v.id === vehicleSelect.value;
+        });
+        if (!selectedVehicle) {
+          vehicleSelect.setCustomValidity('Select a registered vehicle.');
+        } else {
+          vehicleSelect.setCustomValidity('');
+        }
 
-        const card = document.createElement('div');
-        card.className = 'data-card hosted-ride-card';
-        card.dataset.rideStatus = 'Scheduled';
+        const routeParts = (routeSelect.value || '').split('||');
+        const startLoc = routeParts[0] || '';
+        const destLoc = routeParts[1] || '';
+        const dateVal = dateInput.value;
+        const timeVal = timeInput.value;
+        const pickups = V.cleanText(pickupPointsInput.value);
+        const seats = Number(openSeatsInput.value);
+        const maxAllowed =
+          selectedVehicle && selectedVehicle.vehicle_type === 'Two-Wheeler'
+            ? 1
+            : Math.min(6, Number((selectedVehicle && selectedVehicle.seating_capacity) || 6));
 
-        const top = document.createElement('div');
-        top.className = 'data-card-top';
+        if (!V.isFutureDateTime(dateVal, timeVal)) {
+          timeInput.setCustomValidity('Departure date and time must not be in the past.');
+        } else {
+          timeInput.setCustomValidity('');
+        }
 
-        const info = document.createElement('div');
-        const heading = document.createElement('h3');
-        heading.textContent = route;
-        const meta = document.createElement('p');
-        meta.className = 'data-meta';
-        meta.textContent = vehicle + ' \u2022 ' + date + ', ' + time;
-        const sub = document.createElement('p');
-        sub.className = 'data-sub';
-        sub.innerHTML =
-          'Pickups: ' +
-          pickups.replace(/</g, '&lt;') +
-          ' &bull; <strong>' +
-          seats +
-          (Number(seats) === 1 ? ' seat' : ' seats') +
-          '</strong> available';
+        if (!V.isMeaningfulText(pickups, 3)) {
+          pickupPointsInput.setCustomValidity('Enter at least one valid pickup stop (min 3 characters).');
+        } else if (pickups.toLowerCase() === destLoc.toLowerCase()) {
+          pickupPointsInput.setCustomValidity('Pickup points cannot be identical to the destination.');
+        } else {
+          pickupPointsInput.setCustomValidity('');
+        }
 
-        info.appendChild(heading);
-        info.appendChild(meta);
-        info.appendChild(sub);
+        if (!seats || seats < 1 || seats > maxAllowed) {
+          openSeatsInput.setCustomValidity('Seats must be between 1 and ' + maxAllowed + '.');
+        } else {
+          openSeatsInput.setCustomValidity('');
+        }
 
-        const badge = document.createElement('span');
-        badge.className = 'badge badge-cyan ride-status-badge';
-        badge.textContent = 'Scheduled';
+        if (!publishForm.reportValidity()) {
+          publishStatus.textContent = 'Please fix the highlighted ride scheduling fields.';
+          publishStatus.classList.add('is-error', 'is-visible');
+          return;
+        }
 
-        top.appendChild(info);
-        top.appendChild(badge);
+        const overlap = (state.rides || []).some(function (r) {
+          return (
+            r.isMine &&
+            r.plate === selectedVehicle.registration_number &&
+            r.departureDate === dateVal &&
+            r.departureTime === timeVal &&
+            r.status !== 'Cancelled'
+          );
+        });
+        if (overlap) {
+          publishStatus.textContent =
+            'Schedule conflict: you already have an active ride on ' +
+            dateVal +
+            ' at ' +
+            V.formatTime12h(timeVal) +
+            ' with ' +
+            selectedVehicle.registration_number +
+            '.';
+          publishStatus.classList.add('is-error', 'is-visible');
+          return;
+        }
 
-        const actions = document.createElement('div');
-        actions.className = 'data-actions';
+        const ok = await Modal.confirm({
+          kicker: 'Confirm Ride Schedule',
+          title: 'Publish This Ride?',
+          message: 'Colleagues along this corridor will be able to request seats.',
+          details: [
+            'Route: ' + startLoc + ' \u2192 ' + destLoc,
+            'Vehicle: ' + selectedVehicle.vehicle_model + ' (' + selectedVehicle.vehicle_type + ')',
+            'Departure: ' + dateVal + ' at ' + V.formatTime12h(timeVal),
+            'Pickups: ' + pickups + ' \u2022 Seats: ' + seats,
+          ],
+          confirmText: 'Publish Ride',
+        });
+        if (!ok) {
+          return;
+        }
 
-        const startBtn = document.createElement('button');
-        startBtn.type = 'button';
-        startBtn.className = 'btn btn-sm btn-black ride-action-btn';
-        startBtn.dataset.next = 'Ongoing';
-        startBtn.textContent = 'Start Ride';
+        const newRide = {
+          id: 'R-' + Date.now(),
+          driverId: state.user.employeeId,
+          driverName: state.user.full_name,
+          vehicleType: selectedVehicle.vehicle_type,
+          vehicleModel: selectedVehicle.vehicle_model,
+          plate: selectedVehicle.registration_number,
+          startLocation: startLoc,
+          pickupPoints: pickups,
+          destination: destLoc,
+          departureDate: dateVal,
+          departureTime: timeVal,
+          availableSeats: seats,
+          maxSeats: seats,
+          status: 'Scheduled',
+          isMine: true,
+        };
+        state.rides.unshift(newRide);
+        Store.save(state);
+        Store.addHistory(
+          'Scheduling',
+          'Ride Published',
+          'Published ' + startLoc + ' \u2192 ' + destLoc + ' (' + selectedVehicle.vehicle_type + ', ' + seats + ' seats) for ' + dateVal + ' ' + V.formatTime12h(timeVal) + '.',
+          'Scheduled'
+        );
 
-        const cancelBtn = document.createElement('button');
-        cancelBtn.type = 'button';
-        cancelBtn.className = 'btn btn-sm btn-danger-soft ride-action-btn';
-        cancelBtn.dataset.next = 'Cancelled';
-        cancelBtn.textContent = 'Cancel Ride';
-
-        actions.appendChild(startBtn);
-        actions.appendChild(cancelBtn);
-
-        card.appendChild(top);
-        card.appendChild(actions);
-        hostedRidesList.prepend(card);
-
-        updateDriverStats();
-        publishStatus.textContent = 'Ride published for ' + date + ' at ' + time + '.';
+        refreshAll();
+        mountDriverMap(newRide);
+        publishStatus.textContent =
+          'Ride published for ' + dateVal + ' at ' + V.formatTime12h(timeVal) + '.';
         publishStatus.classList.remove('is-error');
         publishStatus.classList.add('is-visible');
+        pickupPointsInput.value = '';
+
+        await Modal.alert({
+          kicker: 'Ride Scheduled',
+          title: 'Ride Published Successfully',
+          message: 'Your ride is now visible in Find Rides and logged in your scheduling history.',
+          details: ['Route: ' + startLoc + ' \u2192 ' + destLoc, 'Vehicle: ' + selectedVehicle.vehicle_model],
+        });
       });
 
-      // Ride status transitions
-      hostedRidesList.addEventListener('click', function (event) {
-        const btn = event.target.closest('.ride-action-btn');
-        if (!btn) {
+      hostedRidesList.addEventListener('click', async function (event) {
+        const mapBtn = event.target.closest('.preview-ride-map-btn');
+        const actionBtn = event.target.closest('.ride-action-btn');
+        const card = event.target.closest('.hosted-ride-card');
+        if (!card) {
           return;
         }
-        const card = btn.closest('.hosted-ride-card');
-        const nextStatus = btn.dataset.next;
-        const badge = card.querySelector('.ride-status-badge');
-        const actions = card.querySelector('.data-actions');
 
-        card.dataset.rideStatus = nextStatus;
-        badge.textContent = nextStatus;
-
-        if (nextStatus === 'Ongoing') {
-          badge.className = 'badge badge-warn ride-status-badge';
-          actions.innerHTML =
-            '<button type="button" class="btn btn-sm btn-cyan ride-action-btn" data-next="Completed">Mark Completed</button>';
-        } else if (nextStatus === 'Completed') {
-          badge.className = 'badge badge-dark ride-status-badge';
-          actions.innerHTML = '';
-        } else if (nextStatus === 'Cancelled') {
-          badge.className = 'badge badge-err ride-status-badge';
-          actions.innerHTML = '';
-        } else {
-          badge.className = 'badge badge-soft ride-status-badge';
+        const rideId = card.dataset.rideId;
+        const state = Store.load();
+        const ride = state.rides.find(function (r) {
+          return r.id === rideId;
+        });
+        if (!ride) {
+          return;
         }
-        updateDriverStats();
+
+        if (mapBtn) {
+          mountDriverMap(ride);
+          document.getElementById('driver-map-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          return;
+        }
+
+        if (!actionBtn) {
+          return;
+        }
+        const nextStatus = actionBtn.dataset.next;
+        const ok = await Modal.confirm({
+          kicker: 'Trip Status Update',
+          title: 'Mark Ride as ' + nextStatus + '?',
+          message: 'Update the lifecycle status of your hosted trip.',
+          details: ['Route: ' + ride.startLocation + ' \u2192 ' + ride.destination, 'New Status: ' + nextStatus],
+          confirmText: 'Update Status',
+          danger: nextStatus === 'Cancelled',
+        });
+        if (!ok) {
+          return;
+        }
+
+        ride.status = nextStatus;
+
+        if (nextStatus === 'Cancelled') {
+          (state.requests || []).forEach(function (req) {
+            if (
+              req.rideId === ride.id &&
+              (req.status === 'Pending' || req.status === 'Accepted' || req.status === 'Confirmed')
+            ) {
+              req.status = 'Cancelled';
+            }
+          });
+        } else if (nextStatus === 'Completed') {
+          let completedSeats = 0;
+          (state.requests || []).forEach(function (req) {
+            if (req.rideId === ride.id && (req.status === 'Accepted' || req.status === 'Confirmed')) {
+              req.status = 'Completed';
+              completedSeats += 1;
+              if (
+                req.isMineAsCommuter &&
+                !(state.completedTrips || []).some(function (t) {
+                  return t.requestId === req.id;
+                })
+              ) {
+                state.completedTrips.unshift({
+                  requestId: req.id,
+                  label:
+                    req.id +
+                    ' \u2014 ' +
+                    req.driverName +
+                    ' (' +
+                    req.startLocation +
+                    ' \u2192 ' +
+                    req.destination +
+                    ', ' +
+                    req.departureDate +
+                    ')',
+                  rated: false,
+                });
+              }
+            }
+          });
+          const earned = Math.max(10, completedSeats * 10);
+          state.user.total_points_balance = Number(state.user.total_points_balance || 0) + earned;
+        }
+
+        Store.save(state);
+        Store.addHistory(
+          'Scheduling',
+          'Ride Status Changed to ' + nextStatus,
+          ride.startLocation + ' \u2192 ' + ride.destination + ' (' + ride.departureDate + ') marked ' + nextStatus + '.',
+          nextStatus
+        );
+        refreshAll();
+        mountDriverMap(ride);
+
+        if (nextStatus === 'Completed') {
+          await Modal.alert({
+            kicker: 'Trip Completed',
+            title: 'Ride Completed & Eco Points Awarded',
+            message: 'You can now explore other available rides or publish a new carpool trip.',
+            details: [
+              'Route: ' + ride.startLocation + ' \u2192 ' + ride.destination,
+              'Total Eco Points: ' + state.user.total_points_balance + ' pts',
+            ],
+            confirmText: 'Done',
+          });
+        }
       });
 
-      // Accept / Reject incoming commuter requests
-      incomingRequestsList.addEventListener('click', function (event) {
+      incomingRequestsList.addEventListener('click', async function (event) {
+        const viewMapBtn = event.target.closest('.view-pickup-map-btn');
         const acceptBtn = event.target.closest('.accept-req-btn');
         const rejectBtn = event.target.closest('.reject-req-btn');
+        const driverCancelBtn = event.target.closest('.driver-cancel-req-btn');
         const card = event.target.closest('.incoming-req-card');
         if (!card) {
           return;
         }
 
-        const badge = card.querySelector('.req-status-badge');
-        const confirmLine = card.querySelector('.req-confirm-line');
-        const actions = card.querySelector('.data-actions');
+        const reqId = card.dataset.reqId;
+        const state = Store.load();
+        const req = state.requests.find(function (r) {
+          return r.id === reqId;
+        });
+        if (!req) {
+          return;
+        }
+        const linkedRide = state.rides.find(function (r) {
+          return r.id === req.rideId;
+        });
+
+        if (viewMapBtn) {
+          mountDriverMap(
+            linkedRide || {
+              startLocation: req.startLocation,
+              pickupPoints: req.pickupPoint,
+              destination: req.destination,
+              vehicleType: req.vehicleType,
+              driverName: req.driverName,
+              status: req.status,
+            },
+            req.pickupPoint
+          );
+          document.getElementById('driver-map-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          return;
+        }
 
         if (acceptBtn) {
-          card.dataset.reqState = 'Accepted';
-          badge.className = 'badge badge-cyan req-status-badge';
-          badge.textContent = 'Accepted';
-          confirmLine.textContent = 'Driver Confirmed: Yes \u2022 Commuter Confirmed: Waiting';
-          actions.innerHTML = '';
-          updateDriverStats();
+          if (linkedRide && linkedRide.availableSeats <= 0) {
+            await Modal.alert({
+              kicker: 'Capacity Full',
+              title: 'No Available Seats Left',
+              message: 'Cannot accept this request because all seats on this hosted ride are already booked.',
+            });
+            return;
+          }
+
+          const ok = await Modal.confirm({
+            kicker: 'Accept Request',
+            title: 'Accept ' + req.commuterName + '?',
+            message: 'Accepting confirms the pickup point and reserves 1 seat.',
+            details: [
+              'Pickup: ' + req.pickupPoint,
+              'Drop: ' + req.destination,
+              'Vehicle: ' + req.vehicleType,
+            ],
+            confirmText: 'Accept & Confirm',
+          });
+          if (!ok) {
+            return;
+          }
+
+          req.driverConfirmed = true;
+          req.status = req.commuterConfirmed ? 'Confirmed' : 'Accepted';
+          if (linkedRide && linkedRide.availableSeats > 0) {
+            linkedRide.availableSeats -= 1;
+          }
+          Store.save(state);
+          Store.addHistory(
+            'Scheduling',
+            'Commuter Request Accepted',
+            'Accepted ' + req.commuterName + ' at ' + req.pickupPoint + ' (' + req.startLocation + ' \u2192 ' + req.destination + ').',
+            req.status
+          );
+
+          refreshAll();
+          mountDriverMap(linkedRide, req.pickupPoint);
+
+          await Modal.alert({
+            kicker: 'Ride Accepted',
+            title: req.commuterName + ' Confirmed',
+            message: 'Pickup path is now previewed on the Live Route Map below.',
+            details: ['Pickup: ' + req.pickupPoint, 'Drop: ' + req.destination],
+          });
         } else if (rejectBtn) {
-          card.dataset.reqState = 'Rejected';
-          badge.className = 'badge badge-err req-status-badge';
-          badge.textContent = 'Rejected';
-          confirmLine.textContent = 'Request declined by driver.';
-          actions.innerHTML = '';
-          updateDriverStats();
+          const ok = await Modal.confirm({
+            kicker: 'Decline Request',
+            title: 'Reject Request from ' + req.commuterName + '?',
+            message: 'The commuter will be notified that this seat request was declined.',
+            confirmText: 'Reject Request',
+            danger: true,
+          });
+          if (!ok) {
+            return;
+          }
+
+          req.status = 'Rejected';
+          Store.save(state);
+          Store.addHistory(
+            'Scheduling',
+            'Commuter Request Rejected',
+            'Declined request from ' + req.commuterName + ' (' + req.pickupPoint + ').',
+            'Rejected'
+          );
+          refreshAll();
+        } else if (driverCancelBtn) {
+          const ok = await Modal.confirm({
+            kicker: 'Cancel Accepted Seat',
+            title: 'Cancel Seat for ' + req.commuterName + '?',
+            message: 'Cancelling frees the reserved seat back on your hosted ride.',
+            confirmText: 'Cancel Seat',
+            danger: true,
+          });
+          if (!ok) {
+            return;
+          }
+          req.status = 'Cancelled';
+          if (linkedRide && linkedRide.availableSeats < linkedRide.maxSeats) {
+            linkedRide.availableSeats += 1;
+          }
+          Store.save(state);
+          Store.addHistory(
+            'Scheduling',
+            'Accepted Seat Cancelled by Driver',
+            'Cancelled seat for ' + req.commuterName + ' (' + req.pickupPoint + ').',
+            'Cancelled'
+          );
+          refreshAll();
         }
       });
+
+      refreshAll();
     })();
   </script>
 </body>
