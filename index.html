@@ -70,7 +70,8 @@
             <p>Sign in with your verified company credentials.</p>
           </div>
 
-          <form class="login-form" action="#" method="post">
+          <form class="login-form" id="login-form" action="#" method="post">
+            <div class="status-banner" id="login-status" role="status" aria-live="polite"></div>
             <div class="field">
               <label for="emp-id">Employee ID <span class="req">*</span></label>
               <input
@@ -92,6 +93,8 @@
                 id="company-email"
                 name="email"
                 placeholder="name@company.com"
+                pattern="[^\s@]+@[^\s@]+\.[^\s@]+"
+                title="Email must include @ and . (e.g., name@company.com)."
                 autocomplete="email"
                 required
               />
@@ -233,5 +236,79 @@
       <p class="footer-meta">Innovator Group (Group 76) &bull; MES IMCC, Pune</p>
     </div>
   </footer>
+
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      const loginForm = document.getElementById('login-form');
+      const loginStatus = document.getElementById('login-status');
+      const empIdInput = document.getElementById('emp-id');
+      const emailInput = document.getElementById('company-email');
+      const passwordInput = document.getElementById('password');
+
+      [empIdInput, emailInput, passwordInput].forEach(function (el) {
+        el.addEventListener('input', function () {
+          el.setCustomValidity('');
+        });
+      });
+
+      loginForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        const V = window.SahYatraValidate;
+        const empId = V.cleanText(empIdInput.value).toUpperCase();
+        const email = V.cleanText(emailInput.value).toLowerCase();
+        const pwd = passwordInput.value;
+
+        if (!V.isValidEmpId(empId)) {
+          empIdInput.setCustomValidity('Enter 4 to 12 alphanumeric characters or hyphens (e.g., EMP-1024).');
+        } else {
+          empIdInput.setCustomValidity('');
+        }
+
+        if (!V.isValidEmail(email)) {
+          emailInput.setCustomValidity('Email must contain @ and . (e.g., name@company.com).');
+        } else {
+          emailInput.setCustomValidity('');
+        }
+
+        if (!V.isStrongPassword(pwd)) {
+          passwordInput.setCustomValidity('Password must be 8–64 chars and include a letter and a number.');
+        } else {
+          passwordInput.setCustomValidity('');
+        }
+
+        if (!loginForm.reportValidity()) {
+          loginStatus.textContent = 'Please fix the highlighted sign-in fields.';
+          loginStatus.classList.add('is-error', 'is-visible');
+          return;
+        }
+
+        const state = window.SahYatraStore.load();
+        state.user.employeeId = empId;
+        state.user.emp_email = email;
+        state.user.signed_in = true;
+        window.SahYatraStore.save(state);
+        window.SahYatraStore.addHistory(
+          'Account',
+          'Employee Signed In',
+          'Signed in as ' + empId + ' (' + email + ').',
+          'Authenticated'
+        );
+
+        loginStatus.textContent = 'Signed in as ' + empId + '.';
+        loginStatus.classList.remove('is-error');
+        loginStatus.classList.add('is-visible');
+
+        await window.SahYatraModal.alert({
+          kicker: 'Authentication Confirmed',
+          title: 'Welcome to SahYatra',
+          message: 'Your employee session has been verified and logged to your activity history.',
+          details: ['Employee ID: ' + empId, 'Email: ' + email],
+          confirmText: 'Continue to Rides',
+        });
+        window.location.href = 'rides.html';
+      });
+    })();
+  </script>
 </body>
 </html>
