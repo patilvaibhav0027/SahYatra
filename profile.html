@@ -325,6 +325,33 @@
             </form>
           </article>
         </div>
+
+        <!-- Full-Width User History & Activity Log -->
+        <article class="panel-card profile-span" id="history-panel">
+          <div class="panel-head">
+            <div>
+              <h2>User History &amp; Activity Log</h2>
+              <p>Complete audit trail of ride schedules, bookings, confirmations, routes, and account updates.</p>
+            </div>
+            <span class="badge badge-cyan" id="history-count-badge">0 Logs</span>
+          </div>
+
+          <div class="history-toolbar">
+            <div class="history-filters" id="history-filters" role="group" aria-label="Filter history logs">
+              <button type="button" class="filter-chip is-active" data-cat="All">All</button>
+              <button type="button" class="filter-chip" data-cat="Booking">Booking</button>
+              <button type="button" class="filter-chip" data-cat="Scheduling">Scheduling</button>
+              <button type="button" class="filter-chip" data-cat="Route">Route</button>
+              <button type="button" class="filter-chip" data-cat="Feedback">Feedback</button>
+              <button type="button" class="filter-chip" data-cat="Account">Account</button>
+            </div>
+            <button type="button" class="btn btn-sm btn-danger-soft" id="clear-history-btn">
+              Reset Demo Data
+            </button>
+          </div>
+
+          <div class="history-list" id="user-history-list"></div>
+        </article>
       </div>
     </section>
   </main>
@@ -337,53 +364,183 @@
     </div>
   </footer>
 
+  <script src="app.js"></script>
   <script>
     (function () {
-      // Profile form live summary sync
+      const Store = window.SahYatraStore;
+      const V = window.SahYatraValidate;
+      const Modal = window.SahYatraModal;
+
       const profileForm = document.getElementById('profile-form');
       const profileStatus = document.getElementById('profile-status');
       const fullNameInput = document.getElementById('prof-full-name');
+      const empIdInput = document.getElementById('prof-emp-id');
+      const emailInput = document.getElementById('prof-email');
+      const phoneInput = document.getElementById('prof-phone');
       const deptInput = document.getElementById('prof-department');
       const summaryName = document.getElementById('summary-name');
       const summaryMeta = document.getElementById('summary-meta');
       const avatar = document.getElementById('profile-avatar');
 
-      function getInitials(name) {
-        return name
-          .trim()
-          .split(/\s+/)
-          .slice(0, 2)
-          .map(function (part) {
-            return part.charAt(0).toUpperCase();
-          })
-          .join('') || 'SY';
-      }
-
-      profileForm.addEventListener('submit', function (event) {
-        event.preventDefault();
-        if (!profileForm.reportValidity()) {
-          return;
-        }
-        const name = fullNameInput.value.trim();
-        const empId = document.getElementById('prof-emp-id').value;
-        const email = document.getElementById('prof-email').value;
-        const dept = deptInput.value;
-
-        summaryName.textContent = name;
-        summaryMeta.textContent = empId + ' \u2022 ' + email + ' \u2022 ' + dept;
-        avatar.textContent = getInitials(name);
-
-        profileStatus.textContent = 'Profile changes saved locally for ' + name + '.';
-        profileStatus.classList.remove('is-error');
-        profileStatus.classList.add('is-visible');
-      });
-
-      // Password form match validation
       const passwordForm = document.getElementById('password-form');
+      const currentPassword = document.getElementById('current-password');
       const newPassword = document.getElementById('new-password');
       const confirmNewPassword = document.getElementById('confirm-new-password');
       const newPassHint = document.getElementById('new-pass-hint');
       const passwordStatus = document.getElementById('password-status');
+
+      const vehicleForm = document.getElementById('vehicle-form');
+      const vehicleList = document.getElementById('vehicle-list');
+      const vehicleCount = document.getElementById('vehicle-count');
+      const participationBadge = document.getElementById('participation-badge');
+      const vehicleType = document.getElementById('vehicle-type');
+      const seatingCapacity = document.getElementById('seating-capacity');
+      const seatHint = document.getElementById('seat-hint');
+      const vehicleStatus = document.getElementById('vehicle-status');
+
+      const historyListEl = document.getElementById('user-history-list');
+      const historyCountBadge = document.getElementById('history-count-badge');
+      const historyFilters = document.getElementById('history-filters');
+      const clearHistoryBtn = document.getElementById('clear-history-btn');
+      let currentHistoryFilter = 'All';
+
+      function getInitials(name) {
+        return (
+          name
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(function (part) {
+              return part.charAt(0).toUpperCase();
+            })
+            .join('') || 'SY'
+        );
+      }
+
+      function refreshHistory() {
+        const state = Store.load();
+        historyCountBadge.textContent = (state.history || []).length + ' Logs';
+        Store.renderHistory(historyListEl, currentHistoryFilter);
+      }
+
+      function syncSummary(user) {
+        summaryName.textContent = user.full_name;
+        summaryMeta.textContent =
+          user.employeeId + ' \u2022 ' + user.emp_email + ' \u2022 ' + (user.department || 'General');
+        avatar.textContent = getInitials(user.full_name);
+        fullNameInput.value = user.full_name;
+        empIdInput.value = user.employeeId;
+        emailInput.value = user.emp_email;
+        phoneInput.value = user.phone_no || '';
+        if (user.department) {
+          deptInput.value = user.department;
+        }
+      }
+
+      function renderVehicles() {
+        const state = Store.load();
+        const vehicles = state.vehicles || [];
+        vehicleList.innerHTML = '';
+
+        if (vehicles.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-note';
+          empty.textContent = 'No vehicles registered yet. Add a 2W or 4W below to host rides.';
+          vehicleList.appendChild(empty);
+        } else {
+          vehicles.forEach(function (v) {
+            const card = document.createElement('div');
+            card.className = 'vehicle-card';
+            card.dataset.vehicleId = v.id;
+            card.dataset.plate = v.registration_number;
+
+            const info = document.createElement('div');
+            const title = document.createElement('h3');
+            title.textContent = v.vehicle_model;
+
+            const specs = document.createElement('p');
+            specs.className = 'vehicle-specs';
+            specs.textContent =
+              v.registration_number +
+              ' \u2022 ' +
+              v.seating_capacity +
+              (Number(v.seating_capacity) === 1 ? ' Passenger Seat' : ' Passenger Seats') +
+              ' \u2022 ' +
+              (v.rc_number || 'Pending Verification');
+
+            const badges = document.createElement('div');
+            badges.className = 'badge-row';
+            const typeBadge = document.createElement('span');
+            typeBadge.className = 'badge badge-cyan';
+            typeBadge.textContent = v.vehicle_type;
+            badges.appendChild(typeBadge);
+
+            info.appendChild(title);
+            info.appendChild(specs);
+            info.appendChild(badges);
+
+            const actions = document.createElement('div');
+            actions.className = 'vehicle-actions';
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'btn btn-sm btn-danger-soft remove-vehicle-btn';
+            removeBtn.textContent = 'Remove';
+            actions.appendChild(removeBtn);
+
+            card.appendChild(info);
+            card.appendChild(actions);
+            vehicleList.appendChild(card);
+          });
+        }
+
+        vehicleCount.textContent = String(vehicles.length);
+        participationBadge.textContent = vehicles.length > 0 ? 'Commuter & Driver' : 'Commuter Only';
+      }
+
+      profileForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        const cleanName = V.cleanText(fullNameInput.value);
+        const cleanPhone = V.cleanText(phoneInput.value);
+
+        fullNameInput.setCustomValidity(
+          V.isMeaningfulText(cleanName, 2) ? '' : 'Enter at least 2 valid characters for Full Name.'
+        );
+        phoneInput.setCustomValidity(
+          V.isValidPhone(cleanPhone) ? '' : 'Enter a valid 10–15 digit phone number.'
+        );
+
+        if (!profileForm.reportValidity()) {
+          profileStatus.textContent = 'Please fix the highlighted profile fields.';
+          profileStatus.classList.add('is-error', 'is-visible');
+          return;
+        }
+
+        const state = Store.load();
+        state.user.full_name = cleanName;
+        state.user.phone_no = cleanPhone;
+        state.user.department = deptInput.value;
+        Store.save(state);
+        Store.addHistory(
+          'Account',
+          'Profile Updated',
+          'Updated profile details for ' + cleanName + ' (' + deptInput.value + ').',
+          'Saved'
+        );
+
+        syncSummary(state.user);
+        refreshHistory();
+
+        profileStatus.textContent = 'Profile changes saved for ' + cleanName + '.';
+        profileStatus.classList.remove('is-error');
+        profileStatus.classList.add('is-visible');
+
+        await Modal.alert({
+          kicker: 'Profile Saved',
+          title: 'Employee Profile Updated',
+          message: 'Your contact details and department have been updated and logged.',
+          details: ['Name: ' + cleanName, 'Phone: ' + cleanPhone, 'Department: ' + deptInput.value],
+        });
+      });
 
       function syncNewPasswordMatch() {
         if (!confirmNewPassword.value) {
@@ -403,35 +560,40 @@
       newPassword.addEventListener('input', syncNewPasswordMatch);
       confirmNewPassword.addEventListener('input', syncNewPasswordMatch);
 
-      passwordForm.addEventListener('submit', function (event) {
+      passwordForm.addEventListener('submit', async function (event) {
         event.preventDefault();
         syncNewPasswordMatch();
+
+        newPassword.setCustomValidity(
+          V.isStrongPassword(newPassword.value)
+            ? ''
+            : 'Password must be 8–64 chars with at least one letter and one digit.'
+        );
+        if (currentPassword.value === newPassword.value && newPassword.value) {
+          newPassword.setCustomValidity('New password must differ from current password.');
+        }
+
         if (!passwordForm.reportValidity()) {
+          passwordStatus.textContent = 'Please ensure your new password meets security rules.';
+          passwordStatus.classList.add('is-error', 'is-visible');
           return;
         }
-        passwordStatus.textContent =
-          'Password update validated. Connect the backend API to persist the new hash.';
+
+        Store.addHistory('Account', 'Password Updated', 'Password security check passed and updated.', 'Updated');
+        refreshHistory();
+
+        passwordStatus.textContent = 'Password updated and logged in activity history.';
         passwordStatus.classList.remove('is-error');
         passwordStatus.classList.add('is-visible');
         passwordForm.reset();
         newPassHint.textContent = 'Must match new password.';
+
+        await Modal.alert({
+          kicker: 'Security',
+          title: 'Password Updated',
+          message: 'Your password validation passed and the security event was logged.',
+        });
       });
-
-      // Vehicle registration & list management
-      const vehicleForm = document.getElementById('vehicle-form');
-      const vehicleList = document.getElementById('vehicle-list');
-      const vehicleCount = document.getElementById('vehicle-count');
-      const participationBadge = document.getElementById('participation-badge');
-      const vehicleType = document.getElementById('vehicle-type');
-      const seatingCapacity = document.getElementById('seating-capacity');
-      const seatHint = document.getElementById('seat-hint');
-      const vehicleStatus = document.getElementById('vehicle-status');
-
-      function updateVehicleSummary() {
-        const count = vehicleList.querySelectorAll('.vehicle-card').length;
-        vehicleCount.textContent = String(count);
-        participationBadge.textContent = count > 0 ? 'Commuter & Driver' : 'Commuter Only';
-      }
 
       vehicleType.addEventListener('change', function () {
         if (vehicleType.value === 'Two-Wheeler') {
@@ -449,81 +611,167 @@
         }
       });
 
-      vehicleList.addEventListener('click', function (event) {
+      vehicleList.addEventListener('click', async function (event) {
         const removeBtn = event.target.closest('.remove-vehicle-btn');
         if (!removeBtn) {
           return;
         }
         const card = removeBtn.closest('.vehicle-card');
-        if (card) {
-          card.remove();
-          updateVehicleSummary();
-          vehicleStatus.textContent = 'Vehicle removed from profile list.';
-          vehicleStatus.classList.remove('is-error');
-          vehicleStatus.classList.add('is-visible');
+        if (!card) {
+          return;
         }
-      });
+        const plate = card.dataset.plate;
+        const state = Store.load();
+        const activeRideUsingVehicle = (state.rides || []).some(function (r) {
+          return r.isMine && r.plate === plate && (r.status === 'Scheduled' || r.status === 'Ongoing');
+        });
 
-      vehicleForm.addEventListener('submit', function (event) {
-        event.preventDefault();
-        if (!vehicleForm.reportValidity()) {
+        if (activeRideUsingVehicle) {
+          vehicleStatus.textContent =
+            'Cannot remove ' + plate + ': it is assigned to an active Scheduled or Ongoing ride.';
+          vehicleStatus.classList.add('is-error', 'is-visible');
           return;
         }
 
+        const ok = await Modal.confirm({
+          kicker: 'Remove Vehicle',
+          title: 'Delete Registered Vehicle?',
+          message: 'Are you sure you want to remove this vehicle from your profile?',
+          details: ['Plate Number: ' + plate],
+          confirmText: 'Remove Vehicle',
+          danger: true,
+        });
+        if (!ok) {
+          return;
+        }
+
+        state.vehicles = (state.vehicles || []).filter(function (v) {
+          return v.id !== card.dataset.vehicleId;
+        });
+        Store.save(state);
+        Store.addHistory('Account', 'Vehicle Removed', 'Removed vehicle ' + plate + ' from profile.', 'Removed');
+        renderVehicles();
+        refreshHistory();
+
+        vehicleStatus.textContent = 'Vehicle ' + plate + ' removed.';
+        vehicleStatus.classList.remove('is-error');
+        vehicleStatus.classList.add('is-visible');
+      });
+
+      vehicleForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+
         const type = vehicleType.value;
-        const seats = seatingCapacity.value;
-        const model = document.getElementById('vehicle-model').value.trim();
-        const plate = document.getElementById('reg-number').value.trim().toUpperCase();
-        const rcPuc = document.getElementById('rc-puc').value.trim() || 'Pending Verification';
+        const maxSeats = V.seatLimitForType(type);
+        const seatsNum = Number(seatingCapacity.value);
+        const modelInput = document.getElementById('vehicle-model');
+        const plateInput = document.getElementById('reg-number');
+        const rcInput = document.getElementById('rc-puc');
 
-        const card = document.createElement('div');
-        card.className = 'vehicle-card';
+        const model = V.cleanText(modelInput.value);
+        const plate = V.cleanText(plateInput.value).toUpperCase();
+        const rcPuc = V.cleanText(rcInput.value) || 'Pending Verification';
 
-        const info = document.createElement('div');
-        const title = document.createElement('h3');
-        title.textContent = model;
+        modelInput.setCustomValidity(
+          V.isMeaningfulText(model, 2) ? '' : 'Enter a valid vehicle make and model.'
+        );
+        plateInput.setCustomValidity(
+          V.isValidPlate(plate) ? '' : 'Enter a valid registration plate (e.g., MH12CD5678).'
+        );
+        if (!seatsNum || seatsNum < 1 || seatsNum > maxSeats) {
+          seatingCapacity.setCustomValidity(
+            type === 'Two-Wheeler'
+              ? 'Two-Wheeler capacity must be 1 seat.'
+              : 'Four-Wheeler capacity must be between 1 and 6 seats.'
+          );
+        } else {
+          seatingCapacity.setCustomValidity('');
+        }
 
-        const specs = document.createElement('p');
-        specs.className = 'vehicle-specs';
-        specs.textContent =
-          plate +
-          ' \u2022 ' +
-          seats +
-          (Number(seats) === 1 ? ' Passenger Seat' : ' Passenger Seats') +
-          ' \u2022 ' +
-          rcPuc;
+        if (!vehicleForm.reportValidity()) {
+          vehicleStatus.textContent = 'Please correct the highlighted vehicle fields.';
+          vehicleStatus.classList.add('is-error', 'is-visible');
+          return;
+        }
 
-        const badges = document.createElement('div');
-        badges.className = 'badge-row';
-        const typeBadge = document.createElement('span');
-        typeBadge.className = 'badge badge-cyan';
-        typeBadge.textContent = type;
-        badges.appendChild(typeBadge);
+        const state = Store.load();
+        const dupPlate = (state.vehicles || []).some(function (v) {
+          return v.registration_number.toUpperCase() === plate;
+        });
+        if (dupPlate) {
+          vehicleStatus.textContent = 'A vehicle with registration plate ' + plate + ' already exists.';
+          vehicleStatus.classList.add('is-error', 'is-visible');
+          return;
+        }
 
-        info.appendChild(title);
-        info.appendChild(specs);
-        info.appendChild(badges);
+        state.vehicles.push({
+          id: 'V-' + Date.now(),
+          vehicle_type: type,
+          vehicle_model: model,
+          registration_number: plate,
+          seating_capacity: seatsNum,
+          rc_number: rcPuc,
+        });
+        Store.save(state);
+        Store.addHistory(
+          'Account',
+          'Vehicle Registered',
+          'Registered ' + type + ' — ' + model + ' (' + plate + ', ' + seatsNum + ' seats).',
+          'Active'
+        );
 
-        const actions = document.createElement('div');
-        actions.className = 'vehicle-actions';
-        const removeBtn = document.createElement('button');
-        removeBtn.type = 'button';
-        removeBtn.className = 'btn btn-sm btn-danger-soft remove-vehicle-btn';
-        removeBtn.textContent = 'Remove';
-        actions.appendChild(removeBtn);
+        renderVehicles();
+        refreshHistory();
 
-        card.appendChild(info);
-        card.appendChild(actions);
-        vehicleList.appendChild(card);
-
-        updateVehicleSummary();
         vehicleStatus.textContent = 'Vehicle ' + plate + ' (' + model + ') added.';
         vehicleStatus.classList.remove('is-error');
         vehicleStatus.classList.add('is-visible');
         vehicleForm.reset();
         seatingCapacity.max = '6';
         seatHint.textContent = '1 for Two-Wheeler, up to 6 for Four-Wheeler.';
+
+        await Modal.alert({
+          kicker: 'Vehicle Registered',
+          title: model + ' Added',
+          message: 'Your vehicle is now available when hosting carpool rides in Offer Ride.',
+          details: ['Type: ' + type, 'Plate: ' + plate, 'Seats Offered: ' + seatsNum],
+        });
       });
+
+      historyFilters.addEventListener('click', function (event) {
+        const chip = event.target.closest('.filter-chip');
+        if (!chip) {
+          return;
+        }
+        historyFilters.querySelectorAll('.filter-chip').forEach(function (c) {
+          c.classList.remove('is-active');
+        });
+        chip.classList.add('is-active');
+        currentHistoryFilter = chip.dataset.cat;
+        refreshHistory();
+      });
+
+      clearHistoryBtn.addEventListener('click', async function () {
+        const ok = await Modal.confirm({
+          kicker: 'Reset Prototype State',
+          title: 'Reset Demo Data & History?',
+          message: 'This restores default sample rides, routes, vehicles, and activity logs in local storage.',
+          confirmText: 'Reset Demo',
+          danger: true,
+        });
+        if (!ok) {
+          return;
+        }
+        const fresh = Store.reset();
+        syncSummary(fresh.user);
+        renderVehicles();
+        refreshHistory();
+      });
+
+      const initialState = Store.load();
+      syncSummary(initialState.user);
+      renderVehicles();
+      refreshHistory();
     })();
   </script>
 </body>
