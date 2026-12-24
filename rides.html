@@ -19,6 +19,7 @@
         <a href="routes.html">Routes</a>
         <a href="rides.html" class="is-active">Find Rides</a>
         <a href="offer-ride.html">Offer Ride</a>
+        <a href="rewards.html">Rewards</a>
         <a href="register.html">Register</a>
         <a href="profile.html">Profile</a>
         <a href="index.html#login" class="nav-cta">Sign Out</a>
@@ -40,7 +41,6 @@
                 Nisha Pandey (EMP-1024) &bull; Request seats, confirm pickups, track route paths, and rate completed trips.
               </p>
               <div class="badge-row">
-                <a href="offer-ride.html" class="badge badge-dark">Switch to Driver View &rarr;</a>
                 <span class="badge badge-cyan">Dual Confirmation + Live Path</span>
               </div>
             </div>
@@ -66,10 +66,23 @@
 
     <!-- Main Workspace -->
     <section class="page-band">
-      <div class="container profile-grid">
-        <!-- Left Column: Available Rides + Live Route Map -->
-        <div class="profile-stack">
-          <article class="panel-card">
+      <div class="container">
+        <div class="sy-tabs" data-sy-tabs="rides-tabs" role="tablist" aria-label="Commuter Ride Sections">
+          <button type="button" class="sy-tab-btn is-active" data-tab-target="tab-rides-pool" role="tab" aria-selected="true">
+            Available Rides
+          </button>
+          <button type="button" class="sy-tab-btn" data-tab-target="tab-rides-requests" role="tab" aria-selected="false">
+            My Ride Requests
+          </button>
+          <button type="button" class="sy-tab-btn" data-tab-target="tab-rides-feedback" role="tab" aria-selected="false">
+            Feedback &amp; History
+          </button>
+        </div>
+
+        <!-- Tab 1: Available Rides + Collapsible Live Route Tracker -->
+        <div class="sy-tab-panel is-active" id="tab-rides-pool" data-sy-tab-group="rides-tabs">
+          <div class="profile-stack">
+            <article class="panel-card">
             <div class="panel-head">
               <div>
                 <h2>Available Rides</h2>
@@ -110,21 +123,26 @@
             </div>
           </article>
 
-          <!-- Live Fake Map Path Animation -->
-          <article class="panel-card" id="commuter-map-panel">
+          <!-- Live Fake Map Path Animation (Collapsed by default) -->
+          <article class="panel-card sy-collapsible" id="commuter-map-panel">
             <div class="panel-head">
               <div>
                 <h2>Accepted Ride Route Tracker</h2>
                 <p>Animated path from your pickup point to drop location (Car for 4W, Bike for 2W).</p>
               </div>
-              <span class="badge badge-dark">Fake Map Preview</span>
+              <button type="button" class="btn btn-sm btn-cyan-soft sy-collapse-toggle" aria-expanded="false">
+                Show Content &#9662;
+              </button>
             </div>
-            <div id="commuter-route-map"></div>
+            <div class="sy-collapse-body" hidden>
+              <div id="commuter-route-map"></div>
+            </div>
           </article>
+          </div>
         </div>
 
-        <!-- Right Column: My Requests, Feedback & Activity History -->
-        <div class="profile-stack">
+        <!-- Tab 2: My Requests -->
+        <div class="sy-tab-panel" id="tab-rides-requests" data-sy-tab-group="rides-tabs" hidden>
           <article class="panel-card">
             <div class="panel-head">
               <div>
@@ -136,16 +154,23 @@
 
             <div class="item-stack" id="my-requests-list"></div>
           </article>
+        </div>
 
+        <!-- Tab 3: Feedback & Activity History (Collapsible below containers) -->
+        <div class="sy-tab-panel" id="tab-rides-feedback" data-sy-tab-group="rides-tabs" hidden>
+          <div class="profile-stack">
           <!-- Post-Ride Feedback (`feedback` table) -->
-          <article class="panel-card">
+          <article class="panel-card sy-collapsible">
             <div class="panel-head">
               <div>
                 <h2>Post-Ride Rating &amp; Feedback</h2>
                 <p>Rate completed carpool trips (1–5 stars) to build workplace trust.</p>
               </div>
-              <span class="badge badge-soft">Completed Trips</span>
+              <button type="button" class="btn btn-sm btn-cyan-soft sy-collapse-toggle" aria-expanded="false">
+                Show Content &#9662;
+              </button>
             </div>
+            <div class="sy-collapse-body" hidden>
 
             <form class="login-form" id="feedback-form" action="#" method="post">
               <div class="status-banner" id="feedback-status" role="status" aria-live="polite"></div>
@@ -196,19 +221,25 @@
             </form>
 
             <div class="item-stack" id="feedback-history" style="margin-top: 1.5rem;"></div>
+            </div>
           </article>
 
           <!-- Recent Booking Activity Log -->
-          <article class="panel-card">
+          <article class="panel-card sy-collapsible">
             <div class="panel-head">
               <div>
                 <h2>Booking History Log</h2>
                 <p>Recent booking, confirmation, and feedback actions.</p>
               </div>
-              <a href="profile.html#history-panel" class="btn btn-sm btn-cyan-soft">Full History</a>
+              <button type="button" class="btn btn-sm btn-cyan-soft sy-collapse-toggle" aria-expanded="false">
+                Show Content &#9662;
+              </button>
             </div>
-            <div class="history-list" id="rides-history-list"></div>
+            <div class="sy-collapse-body" hidden>
+              <div class="history-list" id="rides-history-list"></div>
+            </div>
           </article>
+          </div>
         </div>
       </div>
     </section>
@@ -490,7 +521,9 @@
           const sub = document.createElement('p');
           sub.className = 'data-sub confirm-state';
           sub.textContent =
-            displayStatus === 'Cancelled'
+            displayStatus === 'Rejected'
+              ? (req.rejectionReason || 'Request rejected.')
+              : displayStatus === 'Cancelled'
               ? 'Ride/Request cancelled.'
               : isCompletedTrip
                 ? 'Trip Completed \u2022 You can rate this ride or explore other rides.'
@@ -826,6 +859,7 @@
 
           req.commuterConfirmed = true;
           req.status = req.driverConfirmed ? 'Confirmed' : 'Accepted';
+          const autoRejected = Store.autoRejectSameRouteRequests(state, req);
           Store.save(state);
           Store.addHistory(
             'Booking',
@@ -833,19 +867,34 @@
             'Confirmed ' + req.pickupPoint + ' \u2192 ' + req.destination + ' with ' + req.driverName + '.',
             req.status
           );
+          autoRejected.forEach(function (rej) {
+            Store.addHistory(
+              'Booking',
+              'Duplicate Route Ride Auto-Rejected',
+              'Auto-rejected ride with ' + rej.driverName + ' (' + rej.startLocation + ' \u2192 ' + rej.destination + ') because first ride on this route was accepted.',
+              'Rejected'
+            );
+          });
 
           refreshAll();
           mountMapForRequest(req);
+
+          const confirmDetails = [
+            'Pickup: ' + req.pickupPoint,
+            'Drop: ' + req.destination,
+            'Vehicle: ' + req.vehicleModel + ' (' + req.vehicleType + ')',
+          ];
+          if (autoRejected.length > 0) {
+            confirmDetails.push(
+              'Auto-Rejected: ' + autoRejected.length + ' duplicate request(s) on the same route'
+            );
+          }
 
           await Modal.alert({
             kicker: 'Booking Confirmed',
             title: 'Ride Confirmed & Route Unlocked',
             message: 'Both driver and commuter confirmations are complete. Live path animation is now active below.',
-            details: [
-              'Pickup: ' + req.pickupPoint,
-              'Drop: ' + req.destination,
-              'Vehicle: ' + req.vehicleModel + ' (' + req.vehicleType + ')',
-            ],
+            details: confirmDetails,
           });
         } else if (cancelBtn) {
           const ok = await Modal.confirm({
@@ -950,6 +999,8 @@
         });
       });
 
+      window.SahYatraUI.initTabs(document);
+      window.SahYatraUI.initCollapsibles(document);
       refreshAll();
     })();
   </script>
