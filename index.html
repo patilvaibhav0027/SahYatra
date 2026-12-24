@@ -19,6 +19,7 @@
         <a href="routes.html">Routes</a>
         <a href="rides.html">Find Rides</a>
         <a href="offer-ride.html">Offer Ride</a>
+        <a href="rewards.html">Rewards</a>
         <a href="register.html">Register</a>
         <a href="profile.html">Profile</a>
         <a href="#login" class="nav-cta">Employee Sign In</a>
@@ -114,6 +115,10 @@
                 required
               />
               <span class="hint">At least 8 characters required.</span>
+            </div>
+
+            <div class="auth-inline-row">
+              <a href="forgot-password.html" class="link-btn" id="forgot-password-link">Forgot password?</a>
             </div>
 
             <button type="submit" class="btn btn-cyan btn-full">Sign In to SahYatra</button>
@@ -245,6 +250,37 @@
       const empIdInput = document.getElementById('emp-id');
       const emailInput = document.getElementById('company-email');
       const passwordInput = document.getElementById('password');
+      const forgotLink = document.getElementById('forgot-password-link');
+
+      if (forgotLink) {
+        forgotLink.addEventListener('click', function (event) {
+          event.preventDefault();
+          const V = window.SahYatraValidate;
+          let prefillEmail = V.cleanText(emailInput.value).toLowerCase();
+          const typedEmpId = V.cleanText(empIdInput.value).toUpperCase();
+
+          if (!prefillEmail && typedEmpId) {
+            const state = window.SahYatraStore.load();
+            const matchedUser = (state.registered_users || []).find(function (u) {
+              return String(u.employeeId || '').toUpperCase() === typedEmpId;
+            });
+            if (matchedUser && matchedUser.emp_email) {
+              prefillEmail = matchedUser.emp_email.toLowerCase();
+            } else if (state.user && String(state.user.employeeId || '').toUpperCase() === typedEmpId) {
+              prefillEmail = String(state.user.emp_email || '').toLowerCase();
+            }
+          }
+
+          if (prefillEmail) {
+            try {
+              window.sessionStorage.setItem('sy_forgot_email', prefillEmail);
+            } catch (err) {}
+            window.location.href = 'forgot-password.html?email=' + encodeURIComponent(prefillEmail);
+          } else {
+            window.location.href = 'forgot-password.html';
+          }
+        });
+      }
 
       [empIdInput, emailInput, passwordInput].forEach(function (el) {
         el.addEventListener('input', function () {
