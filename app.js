@@ -47,6 +47,8 @@
         phone_no: '+91 9876543210',
         department: 'Engineering',
         emp_role: 'Employee',
+        active_role: 'Commuter',
+        driver_verified: false,
         is_verified: true,
         total_points_balance: 120,
         member_since: 'Oct 2026',
@@ -69,8 +71,10 @@
           registration_number: 'MH12AB1234',
           seating_capacity: 3,
           rc_number: 'RC Verified / PUC Valid',
+          driving_license: 'MH12-20210045123',
         },
       ],
+      redemptions: [],
       routes: [
         {
           id: 'RT-1',
@@ -387,12 +391,59 @@
     }
   }
 
+  const IS_HTTP = typeof window !== 'undefined' && /^https?:/i.test(window.location.protocol);
+  let _syncTimer = null;
+
+  function syncToBackend(state) {
+    if (!IS_HTTP || typeof window.fetch !== 'function') {
+      return;
+    }
+    if (_syncTimer) {
+      window.clearTimeout(_syncTimer);
+    }
+    _syncTimer = window.setTimeout(function () {
+      window.fetch('/api/state', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(state),
+        keepalive: true,
+      }).catch(function () {});
+    }, 120);
+  }
+
+  function syncFromBackend() {
+    if (!IS_HTTP || typeof window.fetch !== 'function') {
+      return Promise.resolve(null);
+    }
+    return window
+      .fetch('/api/state', { cache: 'no-store' })
+      .then(function (res) {
+        return res.ok ? res.json() : null;
+      })
+      .then(function (remoteState) {
+        if (remoteState && remoteState.user) {
+          try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteState));
+          } catch (err) {}
+          if (typeof SahYatraUI !== 'undefined' && SahYatraUI.syncRoleNav) {
+            SahYatraUI.syncRoleNav(document);
+          }
+          window.dispatchEvent(new CustomEvent('sahyatra:synced', { detail: remoteState }));
+        }
+        return remoteState;
+      })
+      .catch(function () {
+        return null;
+      });
+  }
+
   function saveState(state) {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (err) {
       // Ignore storage quota errors in private mode
     }
+    syncToBackend(state);
   }
 
   function addHistory(category, action, details, status) {
@@ -459,7 +510,7 @@
 
       const badge = document.createElement('span');
       badge.className = 'badge badge-soft';
-      badge.textContent = entry.category + ' • ' + entry.status;
+      badge.textContent = entry.status;
 
       const time = document.createElement('span');
       time.className = 'history-time';
@@ -501,8 +552,17 @@
       return pwd.length >= 8 && pwd.length <= 64 && /[A-Za-z]/.test(pwd) && /[0-9]/.test(pwd);
     },
     isValidPlate: function (value) {
-      const plate = this.cleanText(value).toUpperCase();
-      return /^[A-Z]{2}[0-9]{1,2}[A-Z0-9-]{1,6}[0-9]{1,4}$/.test(plate) && plate.length >= 6 && plate.length <= 20;
+      const compact = this.cleanText(value).replace(/[\s-]+/g, '').toUpperCase();
+      if (compact.length < 6 || compact.length > 15) {
+        return false;
+      }
+      const standardIndian = /^[A-Z]{2}[0-9]{1,2}[A-Z]{0,3}[0-9]{1,4}$/;
+      const bhSeries = /^[0-9]{2}BH[0-9]{4}[A-Z]{1,2}$/;
+      return standardIndian.test(compact) || bhSeries.test(compact);
+    },
+    isValidLicense: function (value) {
+      const lic = this.cleanText(value).toUpperCase();
+      return /^[A-Z]{2}[0-9A-Z-]{6,18}$/.test(lic) && lic.length >= 8 && lic.length <= 20;
     },
     isFutureDateTime: function (dateStr, timeStr) {
       if (!dateStr || !timeStr) {
@@ -863,18 +923,153 @@
     },
   };
 
+  function autoRejectSameRouteRequests(state, acceptedReq) {
+    if (!state || !acceptedReq) {
+      return [];
+    }
+    const targetStart = String(acceptedReq.startLocation || '').trim().toLowerCase();
+    const targetDest = String(acceptedReq.destination || '').trim().toLowerCase();
+    const rejected = [];
+
+    (state.requests || []).forEach(function (req) {
+      if (
+        req.id === acceptedReq.id ||
+        !req.isMineAsCommuter ||
+        (req.status !== 'Pending' && req.status !== 'Accepted')
+      ) {
+        return;
+      }
+      const start = String(req.startLocation || '').trim().toLowerCase();
+      const dest = String(req.destination || '').trim().toLowerCase();
+      if (start === targetStart && dest === targetDest) {
+        if (req.driverConfirmed) {
+          const linkedRide = (state.rides || []).find(function (r) {
+            return r.id === req.rideId;
+          });
+          if (linkedRide && linkedRide.availableSeats < linkedRide.maxSeats) {
+            linkedRide.availableSeats += 1;
+          }
+        }
+        req.status = 'Rejected';
+        req.commuterConfirmed = false;
+        req.rejectionReason = 'Auto-rejected: Another ride on the same route was accepted.';
+        rejected.push(req);
+      }
+    });
+
+    return rejected;
+  }
+
+  const SahYatraUI = {
+    initTabs: function (root) {
+      const scope = root || document;
+      scope.querySelectorAll('[data-sy-tabs]').forEach(function (tabBar) {
+        const groupName = tabBar.getAttribute('data-sy-tabs');
+        const buttons = tabBar.querySelectorAll('[data-tab-target]');
+        const panels = scope.querySelectorAll('[data-sy-tab-group="' + groupName + '"]');
+
+        function activate(targetId) {
+          buttons.forEach(function (btn) {
+            const isMatch = btn.getAttribute('data-tab-target') === targetId;
+            btn.classList.toggle('is-active', isMatch);
+            btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+          });
+          panels.forEach(function (panel) {
+            const isMatch = panel.id === targetId;
+            panel.hidden = !isMatch;
+            panel.classList.toggle('is-active', isMatch);
+          });
+        }
+
+        buttons.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            activate(btn.getAttribute('data-tab-target'));
+          });
+        });
+      });
+    },
+    initCollapsibles: function (root) {
+      const scope = root || document;
+      scope.querySelectorAll('.sy-collapsible').forEach(function (card) {
+        const btn = card.querySelector('.sy-collapse-toggle');
+        const body = card.querySelector('.sy-collapse-body');
+        if (!btn || !body) {
+          return;
+        }
+        btn.addEventListener('click', function () {
+          const willOpen = body.hidden;
+          body.hidden = !willOpen;
+          card.classList.toggle('is-open', willOpen);
+          btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+          btn.textContent = willOpen ? 'Hide Content \u25b4' : 'Show Content \u25be';
+        });
+      });
+    },
+    syncRoleNav: function (root) {
+      const scope = root || document;
+      const state = loadState();
+      const activeRole = (state.user && state.user.active_role) || 'Commuter';
+      const isDriver = activeRole === 'Driver';
+
+      scope.querySelectorAll('.site-nav').forEach(function (nav) {
+        const ridesLink = nav.querySelector('a[href="rides.html"]');
+        const offerLink = nav.querySelector('a[href="offer-ride.html"]');
+        if (ridesLink) {
+          ridesLink.hidden = isDriver;
+          ridesLink.style.display = isDriver ? 'none' : '';
+        }
+        if (offerLink) {
+          offerLink.hidden = !isDriver;
+          offerLink.style.display = isDriver ? '' : 'none';
+        }
+      });
+    },
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      SahYatraUI.syncRoleNav(document);
+      syncFromBackend();
+    });
+  } else {
+    SahYatraUI.syncRoleNav(document);
+    syncFromBackend();
+  }
+
+  function hasCompleteVehicle(state) {
+    const vehicles = (state && state.vehicles) || [];
+    return vehicles.some(function (v) {
+      return (
+        v &&
+        SahYatraValidate.isMeaningfulText(v.vehicle_type, 2) &&
+        SahYatraValidate.isMeaningfulText(v.vehicle_model, 2) &&
+        SahYatraValidate.isValidPlate(v.registration_number) &&
+        Number(v.seating_capacity) >= 1 &&
+        SahYatraValidate.isMeaningfulText(v.rc_number, 2) &&
+        SahYatraValidate.isValidLicense(v.driving_license)
+      );
+    });
+  }
+
   window.SahYatraStore = {
     load: loadState,
     save: saveState,
     addHistory: addHistory,
     renderHistory: renderHistoryList,
+    autoRejectSameRouteRequests: autoRejectSameRouteRequests,
+    hasCompleteVehicle: hasCompleteVehicle,
+    syncFromBackend: syncFromBackend,
     reset: function () {
       const fresh = createDefaultState();
       saveState(fresh);
+      if (IS_HTTP && typeof window.fetch === 'function') {
+        window.fetch('/api/state/reset', { method: 'POST' }).catch(function () {});
+      }
       return fresh;
     },
   };
   window.SahYatraValidate = SahYatraValidate;
   window.SahYatraModal = SahYatraModal;
   window.SahYatraMap = SahYatraMap;
+  window.SahYatraUI = SahYatraUI;
 })(window, document);
