@@ -19,6 +19,7 @@
         <a href="routes.html" class="is-active">Routes</a>
         <a href="rides.html">Find Rides</a>
         <a href="offer-ride.html">Offer Ride</a>
+        <a href="rewards.html">Rewards</a>
         <a href="profile.html">Profile</a>
         <a href="index.html#login" class="nav-cta">Sign Out</a>
       </nav>
@@ -65,10 +66,20 @@
 
     <!-- Main Workspace -->
     <section class="page-band">
-      <div class="container profile-grid">
-        <!-- Left Column: Save / Update Route Form -->
-        <div class="profile-stack">
-          <article class="panel-card">
+      <div class="container">
+        <div class="sy-tabs" data-sy-tabs="routes-tabs" role="tablist" aria-label="Route Management Sections">
+          <button type="button" class="sy-tab-btn is-active" data-tab-target="tab-route-config" role="tab" aria-selected="true">
+            Configure Route
+          </button>
+          <button type="button" class="sy-tab-btn" data-tab-target="tab-route-saved" role="tab" aria-selected="false">
+            Saved Routes &amp; Matches
+          </button>
+        </div>
+
+        <!-- Tab 1: Save / Update Route Form -->
+        <div class="sy-tab-panel is-active" id="tab-route-config" data-sy-tab-group="routes-tabs">
+          <div class="profile-stack">
+            <article class="panel-card">
             <div class="panel-head">
               <div>
                 <h2>Configure Commute Route</h2>
@@ -227,7 +238,12 @@
             </div>
             <div id="route-map-preview"></div>
           </article>
+          </div>
+        </div>
 
+        <!-- Tab 2: Saved Routes & Matches -->
+        <div class="sy-tab-panel" id="tab-route-saved" data-sy-tab-group="routes-tabs" hidden>
+          <div class="profile-stack">
           <article class="panel-card">
             <div class="panel-head">
               <div>
@@ -252,7 +268,12 @@
               </div>
             </div>
           </article>
+          </div>
+        </div>
 
+        <!-- Tab 2: Saved Routes & Matches -->
+        <div class="sy-tab-panel" id="tab-route-saved" data-sy-tab-group="routes-tabs" hidden>
+          <div class="profile-stack">
           <article class="panel-card">
             <div class="panel-head">
               <div>
@@ -318,6 +339,7 @@
               </div>
             </div>
           </article>
+          </div>
         </div>
       </div>
     </section>
@@ -338,6 +360,7 @@
       const V = window.SahYatraValidate;
       const Modal = window.SahYatraModal;
       const MapUI = window.SahYatraMap;
+      window.SahYatraUI.initTabs(document);
 
       const routeForm = document.getElementById('route-form');
       const zoneInput = document.getElementById('service-zone');
