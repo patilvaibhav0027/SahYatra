@@ -1283,3 +1283,406 @@ textarea {
   color: var(--muted);
   white-space: nowrap;
 }
+
+
+/* === Workspace Functionality Tabs === */
+.sy-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  padding: 0.45rem;
+  background: var(--white, #ffffff);
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(10, 10, 10, 0.06);
+}
+
+.sy-tab-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ink, #3f3f46);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 0.6rem 1.05rem;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.sy-tab-btn:hover {
+  background: var(--soft, #f6fafb);
+  color: var(--black, #0a0a0a);
+}
+
+.sy-tab-btn.is-active {
+  background: var(--black, #0a0a0a);
+  color: #ffffff;
+}
+
+.sy-tab-panel[hidden] {
+  display: none !important;
+}
+
+/* === Collapsible Dropdown Containers === */
+.sy-collapsible .panel-head {
+  margin-bottom: 0;
+}
+
+.sy-collapsible.is-open .panel-head {
+  margin-bottom: 1.1rem;
+}
+
+.sy-collapse-toggle {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sy-collapse-body[hidden] {
+  display: none !important;
+}
+
+/* === Sign-In Forgot Password === */
+.auth-inline-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -0.25rem;
+  margin-bottom: 0.35rem;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--cyan-deep, #0891b2);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.link-btn:hover {
+  color: var(--black, #0a0a0a);
+}
+
+/* === Rewards Catalog Grid === */
+.reward-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem;
+}
+
+.reward-card {
+  background: var(--soft, #f6fafb);
+  border-radius: 14px;
+  padding: 1.1rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.reward-card h3 {
+  margin: 0.35rem 0 0.25rem;
+  font-size: 1rem;
+}
+
+.reward-card p {
+  font-size: 0.85rem;
+  color: var(--ink, #3f3f46);
+  margin: 0;
+}
+
+
+/* === Professional UI Polish === */
+.sy-tabs {
+  border: 1px solid rgba(10, 10, 10, 0.06);
+  box-shadow: 0 8px 24px rgba(10, 10, 10, 0.05);
+}
+
+.sy-tab-btn.is-active {
+  box-shadow: 0 4px 12px rgba(10, 10, 10, 0.14);
+}
+
+.sy-collapsible {
+  border: 1px solid rgba(10, 10, 10, 0.05);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.sy-collapsible.is-open {
+  border-color: rgba(8, 145, 178, 0.22);
+  box-shadow: 0 14px 34px rgba(10, 10, 10, 0.08);
+}
+
+.reward-card {
+  border: 1px solid rgba(10, 10, 10, 0.06);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.reward-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(6, 182, 212, 0.35);
+  box-shadow: 0 10px 24px rgba(10, 10, 10, 0.07);
+}
+
+.link-btn {
+  text-decoration: none;
+  border-bottom: 1px solid rgba(8, 145, 178, 0.35);
+  padding-bottom: 1px;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.link-btn:hover {
+  border-bottom-color: var(--black, #0a0a0a);
+}
+
+
+/* === Rewards Tier Progress & Claim Verification === */
+.tier-card {
+  background: linear-gradient(135deg, #0a0a0a 0%, #18181b 100%);
+  color: #ffffff;
+  border-radius: 18px;
+  padding: 1.35rem 1.5rem;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 14px 32px rgba(10, 10, 10, 0.14);
+}
+
+.tier-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.9rem;
+}
+
+.tier-card h3 {
+  margin: 0.2rem 0 0;
+  font-size: 1.15rem;
+  color: #ffffff;
+}
+
+.tier-card p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: #d4d4d8;
+}
+
+.tier-bar {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  margin-bottom: 0.55rem;
+}
+
+.tier-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #06b6d4 0%, #67e8f9 100%);
+  transition: width 0.35s ease;
+}
+
+.tier-steps {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  color: #a1a1aa;
+}
+
+.claim-id-chip {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.22rem 0.55rem;
+  border-radius: 7px;
+  background: #e6fbff;
+  color: #0891b2;
+  letter-spacing: 0.3px;
+}
+
+.verify-box {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  align-items: center;
+  background: var(--soft, #f6fafb);
+  padding: 0.95rem 1.05rem;
+  border-radius: 12px;
+  margin-bottom: 1.25rem;
+  border: 1px solid rgba(10, 10, 10, 0.06);
+}
+
+.verify-box input {
+  flex: 1 1 220px;
+}
+
+
+/* === Profile Summary Role Switcher === */
+.summary-role-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+  padding: 0.35rem 0.75rem;
+  background: var(--soft, #f6fafb);
+  border: 1px solid rgba(10, 10, 10, 0.08);
+  border-radius: 10px;
+}
+
+.summary-role-switch label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink, #3f3f46);
+  margin: 0;
+}
+
+.summary-role-switch select {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--cyan-deep, #0891b2);
+  cursor: pointer;
+  padding: 0.15rem 0.25rem;
+}
+
+.summary-role-switch select:focus {
+  outline: none;
+}
+
+
+/* === Inline Role Badge Select === */
+.role-badge-select {
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+  padding-right: 0.75rem;
+}
+
+.role-badge-select:focus {
+  outline: 2px solid var(--cyan, #06b6d4);
+  outline-offset: 2px;
+}
+
+
+/* === Custom Styled Role Badge Dropdown === */
+.role-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.role-badge-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.role-badge-btn:hover {
+  background: #d8f6fc;
+  box-shadow: 0 4px 12px rgba(8, 145, 178, 0.16);
+}
+
+.role-caret {
+  font-size: 0.72rem;
+  opacity: 0.8;
+}
+
+.role-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 225px;
+  background: #ffffff;
+  border: 1px solid rgba(10, 10, 10, 0.08);
+  border-radius: 14px;
+  padding: 0.4rem;
+  box-shadow: 0 18px 38px rgba(10, 10, 10, 0.14);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.role-dropdown-menu[hidden] {
+  display: none !important;
+}
+
+.role-option {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  padding: 0.6rem 0.75rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  font-family: inherit;
+  transition: background 0.15s ease;
+}
+
+.role-option:hover {
+  background: #f6fafb;
+}
+
+.role-option.is-selected {
+  background: #e6fbff;
+}
+
+.role-opt-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #0a0a0a;
+}
+
+.role-option.is-selected .role-opt-title {
+  color: #0891b2;
+}
+
+.role-opt-sub {
+  font-size: 0.74rem;
+  color: #71717a;
+}
+
+
+/* === Keep Profile Stats Aligned Beside Identity on Desktop === */
+.profile-identity {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+
+.profile-stats {
+  flex-shrink: 0;
+}
+
+.stat-pill {
+  min-width: 118px;
+  padding: 0.85rem 1.05rem;
+}
+
+.role-badge-btn {
+  min-width: 142px;
+  justify-content: space-between;
+}
+
+@media (max-width: 960px) {
+  .profile-summary-card {
+    flex-wrap: wrap;
+  }
+  .profile-stats {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+}
