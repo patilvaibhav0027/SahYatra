@@ -1,1 +1,31 @@
 figma/
+
+# Python / Flask / Virtual Environment
+venv/
+.venv/
+backend/venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Environment & Secrets
+.env
+*.env
+!.env.example
+!backend/.env.example
+
+# Local SQLite / Database & Logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Node / React
+node_modules/
+dist/
+build/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
