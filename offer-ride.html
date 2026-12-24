@@ -19,6 +19,7 @@
         <a href="routes.html">Routes</a>
         <a href="rides.html">Find Rides</a>
         <a href="offer-ride.html" class="is-active">Offer Ride</a>
+        <a href="rewards.html">Rewards</a>
         <a href="register.html">Register</a>
         <a href="profile.html">Profile</a>
         <a href="index.html#login" class="nav-cta">Sign Out</a>
@@ -40,7 +41,6 @@
                 Nisha Pandey (EMP-1024) &bull; Publish open seats, approve pickup requests, and track trip progress.
               </p>
               <div class="badge-row">
-                <a href="rides.html" class="badge badge-dark">Switch to Commuter View &rarr;</a>
                 <span class="badge badge-cyan">7–10 Eco Points / Seat</span>
               </div>
             </div>
@@ -66,10 +66,23 @@
 
     <!-- Main Workspace -->
     <section class="page-band">
-      <div class="container profile-grid">
-        <!-- Left Column: Publish Ride Form + Driver Live Route Map -->
-        <div class="profile-stack">
-          <article class="panel-card">
+      <div class="container">
+        <div class="sy-tabs" data-sy-tabs="offer-tabs" role="tablist" aria-label="Driver Hosting Sections">
+          <button type="button" class="sy-tab-btn is-active" data-tab-target="tab-offer-publish" role="tab" aria-selected="true">
+            Publish Ride
+          </button>
+          <button type="button" class="sy-tab-btn" data-tab-target="tab-offer-manage" role="tab" aria-selected="false">
+            Hosted Rides &amp; Requests
+          </button>
+          <button type="button" class="sy-tab-btn" data-tab-target="tab-offer-history" role="tab" aria-selected="false">
+            Scheduling History
+          </button>
+        </div>
+
+        <!-- Tab 1: Publish Ride Form + Collapsible Live Route Map -->
+        <div class="sy-tab-panel is-active" id="tab-offer-publish" data-sy-tab-group="offer-tabs">
+          <div class="profile-stack">
+            <article class="panel-card">
             <div class="panel-head">
               <div>
                 <h2>Publish a New Ride</h2>
@@ -151,21 +164,27 @@
             </form>
           </article>
 
-          <!-- Live Driver Fake Map Path Animation -->
-          <article class="panel-card" id="driver-map-panel">
+          <!-- Live Driver Fake Map Path Animation (Collapsed by default) -->
+          <article class="panel-card sy-collapsible" id="driver-map-panel">
             <div class="panel-head">
               <div>
                 <h2>Hosted Ride Live Route</h2>
                 <p>Animated Car or Bike along your active Pickup &rarr; Drop path.</p>
               </div>
-              <span class="badge badge-dark">Fake Map Preview</span>
+              <button type="button" class="btn btn-sm btn-cyan-soft sy-collapse-toggle" aria-expanded="false">
+                Show Content &#9662;
+              </button>
             </div>
-            <div id="driver-route-map"></div>
+            <div class="sy-collapse-body" hidden>
+              <div id="driver-route-map"></div>
+            </div>
           </article>
+          </div>
         </div>
 
-        <!-- Right Column: Hosted Rides, Incoming Requests & Scheduling History -->
-        <div class="profile-stack">
+        <!-- Tab 2: Hosted Rides & Collapsible Incoming Requests -->
+        <div class="sy-tab-panel" id="tab-offer-manage" data-sy-tab-group="offer-tabs" hidden>
+          <div class="profile-stack">
           <article class="panel-card">
             <div class="panel-head">
               <div>
@@ -178,27 +197,38 @@
             <div class="item-stack" id="hosted-rides-list"></div>
           </article>
 
-          <article class="panel-card">
+          <article class="panel-card sy-collapsible">
             <div class="panel-head">
               <div>
                 <h2>Incoming Ride Requests</h2>
                 <p>Accept or reject commuter seat requests along your hosted routes.</p>
               </div>
-              <span class="badge badge-cyan">Approval Queue</span>
+              <button type="button" class="btn btn-sm btn-cyan-soft sy-collapse-toggle" aria-expanded="false">
+                Show Content &#9662;
+              </button>
             </div>
-
-            <div class="item-stack" id="incoming-requests-list"></div>
+            <div class="sy-collapse-body" hidden>
+              <div class="item-stack" id="incoming-requests-list"></div>
+            </div>
           </article>
+          </div>
+        </div>
 
-          <article class="panel-card">
+        <!-- Tab 3: Scheduling History (Collapsed by default) -->
+        <div class="sy-tab-panel" id="tab-offer-history" data-sy-tab-group="offer-tabs" hidden>
+          <article class="panel-card sy-collapsible">
             <div class="panel-head">
               <div>
                 <h2>Scheduling History Log</h2>
                 <p>Recent rides published, status changes, and approvals.</p>
               </div>
-              <a href="profile.html#history-panel" class="btn btn-sm btn-cyan-soft">Full History</a>
+              <button type="button" class="btn btn-sm btn-cyan-soft sy-collapse-toggle" aria-expanded="false">
+                Show Content &#9662;
+              </button>
             </div>
-            <div class="history-list" id="driver-history-list"></div>
+            <div class="sy-collapse-body" hidden>
+              <div class="history-list" id="driver-history-list"></div>
+            </div>
           </article>
         </div>
       </div>
@@ -220,6 +250,14 @@
       const V = window.SahYatraValidate;
       const Modal = window.SahYatraModal;
       const MapUI = window.SahYatraMap;
+
+      const guardState = Store.load();
+      if (!guardState.user.driver_verified || !Store.hasCompleteVehicle(guardState)) {
+        guardState.user.active_role = 'Commuter';
+        Store.save(guardState);
+        window.location.replace('profile.html?requireVehicle=1#vehicles');
+        return;
+      }
 
       const publishForm = document.getElementById('publish-ride-form');
       const vehicleSelect = document.getElementById('ride-vehicle');
@@ -987,6 +1025,8 @@
         }
       });
 
+      window.SahYatraUI.initTabs(document);
+      window.SahYatraUI.initCollapsibles(document);
       refreshAll();
     })();
   </script>
