@@ -19,6 +19,7 @@
         <a href="routes.html">Routes</a>
         <a href="rides.html">Find Rides</a>
         <a href="offer-ride.html">Offer Ride</a>
+        <a href="rewards.html">Rewards</a>
         <a href="register.html">Register</a>
         <a href="profile.html" class="is-active">Profile</a>
         <a href="index.html#login" class="nav-cta">Sign Out</a>
@@ -42,7 +43,26 @@
               <div class="badge-row">
                 <span class="badge badge-cyan">Verified Corporate Email</span>
                 <span class="badge badge-dark">Role: Employee</span>
-                <span class="badge badge-soft" id="participation-badge">Commuter &amp; Driver</span>
+                <div class="role-dropdown" id="role-dropdown">
+                  <button type="button" class="badge badge-soft role-badge-btn" id="role-dropdown-btn" aria-haspopup="listbox" aria-expanded="false">
+                    <span id="role-dropdown-label">Role: Commuter</span>
+                    <span class="role-caret" aria-hidden="true">&#9662;</span>
+                  </button>
+                  <div class="role-dropdown-menu" id="role-dropdown-menu" role="listbox" hidden>
+                    <button type="button" class="role-option is-selected" data-role="Commuter" role="option" aria-selected="true">
+                      <span class="role-opt-title">Role: Commuter</span>
+                      <span class="role-opt-sub">Find &amp; book carpool rides</span>
+                    </button>
+                    <button type="button" class="role-option" data-role="Driver" role="option" aria-selected="false">
+                      <span class="role-opt-title">Role: Driver</span>
+                      <span class="role-opt-sub">Offer &amp; host shared rides</span>
+                    </button>
+                  </div>
+                  <select id="prof-active-role" name="active_role" hidden>
+                    <option value="Commuter">Role: Commuter</option>
+                    <option value="Driver">Role: Driver</option>
+                  </select>
+                </div>
               </div>
             </div>
           </div>
@@ -67,9 +87,24 @@
 
     <!-- Main Workspace -->
     <section class="page-band">
-      <div class="container profile-grid">
-        <!-- Left Column: Employee Profile & Password -->
-        <div class="profile-stack">
+      <div class="container">
+        <div class="sy-tabs" data-sy-tabs="profile-tabs" role="tablist" aria-label="Profile Sections">
+          <button type="button" class="sy-tab-btn is-active" data-tab-target="tab-profile-details" role="tab" aria-selected="true">
+            Profile Details
+          </button>
+          <button type="button" class="sy-tab-btn" data-tab-target="tab-profile-security" role="tab" aria-selected="false">
+            Password &amp; Security
+          </button>
+          <button type="button" class="sy-tab-btn" data-tab-target="tab-profile-vehicles" role="tab" aria-selected="false">
+            Registered Vehicles &amp; License
+          </button>
+          <button type="button" class="sy-tab-btn" data-tab-target="tab-profile-history" role="tab" aria-selected="false">
+            Activity History
+          </button>
+        </div>
+
+        <!-- Tab 1: Employee Profile -->
+        <div class="sy-tab-panel is-active" id="tab-profile-details" data-sy-tab-group="profile-tabs">
           <article class="panel-card">
             <div class="panel-head">
               <div>
@@ -153,7 +188,10 @@
               <button type="submit" class="btn btn-cyan btn-full">Save Profile Changes</button>
             </form>
           </article>
+        </div>
 
+        <!-- Tab 2: Account Security -->
+        <div class="sy-tab-panel" id="tab-profile-security" data-sy-tab-group="profile-tabs" hidden>
           <article class="panel-card">
             <div class="panel-head">
               <div>
@@ -218,15 +256,15 @@
           </article>
         </div>
 
-        <!-- Right Column: Vehicle Registration (Module 3) -->
-        <div class="profile-stack">
+        <!-- Tab 3: Vehicle Registration (Module 3) -->
+        <div class="sy-tab-panel" id="tab-profile-vehicles" data-sy-tab-group="profile-tabs" hidden>
           <article class="panel-card">
             <div class="panel-head">
               <div>
                 <h2>Registered Vehicles</h2>
-                <p>Add a two-wheeler or four-wheeler to enable ride hosting.</p>
+                <p>Add up to 2 Four-Wheelers (Cars) and 2 Two-Wheelers to enable ride hosting.</p>
               </div>
-              <span class="badge badge-dark">2W &amp; 4W</span>
+              <span class="badge badge-dark">Max 2 Cars &bull; 2 Bikes</span>
             </div>
 
             <div class="vehicle-list" id="vehicle-list">
@@ -299,26 +337,44 @@
                     type="text"
                     id="reg-number"
                     name="registration_number"
-                    placeholder="MH12CD5678"
-                    pattern="[A-Za-z0-9-]{6,20}"
+                    placeholder="MH 14 NG 2011 / 22 BH 1234 AB"
+                    pattern="[A-Za-z0-9\s-]{6,20}"
                     maxlength="20"
-                    title="Enter 6 to 20 alphanumeric characters or hyphens."
+                    title="Enter a valid Indian registration plate (e.g., MH 14 NG 2011, MH558888, or 22 BH 1234 AB)."
                     required
                   />
-                  <span class="hint">Official government plate number.</span>
+                  <span class="hint">Supports state plates (with/without spaces) &amp; BH-series.</span>
                 </div>
               </div>
 
-              <div class="field">
-                <label for="rc-puc">RC Number / PUC Status</label>
-                <input
-                  type="text"
-                  id="rc-puc"
-                  name="rc_number"
-                  placeholder="RC-MH12-90812 / PUC Valid"
-                  maxlength="50"
-                />
-                <span class="hint">Optional Registration Certificate &amp; PUC reference.</span>
+              <div class="field-row">
+                <div class="field">
+                  <label for="rc-puc">RC Number / PUC Status <span class="req">*</span></label>
+                  <input
+                    type="text"
+                    id="rc-puc"
+                    name="rc_number"
+                    placeholder="RC-MH12-90812 / PUC Valid"
+                    maxlength="50"
+                    required
+                  />
+                  <span class="hint">Mandatory Registration Certificate &amp; PUC reference.</span>
+                </div>
+
+                <div class="field">
+                  <label for="driving-license">Driving License No. <span class="req">*</span></label>
+                  <input
+                    type="text"
+                    id="driving-license"
+                    name="driving_license"
+                    placeholder="MH12-20210045123"
+                    pattern="[A-Za-z0-9-]{8,20}"
+                    maxlength="20"
+                    title="Enter 8 to 20 alphanumeric characters or hyphens."
+                    required
+                  />
+                  <span class="hint">Valid government-issued driving license number.</span>
+                </div>
               </div>
 
               <button type="submit" class="btn btn-black btn-full">Register Vehicle</button>
@@ -326,7 +382,8 @@
           </article>
         </div>
 
-        <!-- Full-Width User History & Activity Log -->
+        <!-- Tab 4: Full-Width User History & Activity Log -->
+        <div class="sy-tab-panel" id="tab-profile-history" data-sy-tab-group="profile-tabs" hidden>
         <article class="panel-card profile-span" id="history-panel">
           <div class="panel-head">
             <div>
@@ -352,6 +409,7 @@
 
           <div class="history-list" id="user-history-list"></div>
         </article>
+        </div>
       </div>
     </section>
   </main>
@@ -378,7 +436,60 @@
       const emailInput = document.getElementById('prof-email');
       const phoneInput = document.getElementById('prof-phone');
       const deptInput = document.getElementById('prof-department');
+      const roleSelect = document.getElementById('prof-active-role');
+      const roleDropdown = document.getElementById('role-dropdown');
+      const roleDropdownBtn = document.getElementById('role-dropdown-btn');
+      const roleDropdownMenu = document.getElementById('role-dropdown-menu');
+      const roleDropdownLabel = document.getElementById('role-dropdown-label');
       const summaryName = document.getElementById('summary-name');
+
+      function syncRoleDropdownUI(roleVal) {
+        const cleanRole = roleVal === 'Driver' ? 'Driver' : 'Commuter';
+        if (roleSelect) roleSelect.value = cleanRole;
+        if (roleDropdownLabel) roleDropdownLabel.textContent = 'Role: ' + cleanRole;
+        if (roleDropdownMenu) {
+          roleDropdownMenu.querySelectorAll('.role-option').forEach(function (opt) {
+            const active = opt.dataset.role === cleanRole;
+            opt.classList.toggle('is-selected', active);
+            opt.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+        }
+      }
+
+      if (roleDropdownBtn && roleDropdownMenu) {
+        roleDropdownBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          const willOpen = roleDropdownMenu.hidden;
+          roleDropdownMenu.hidden = !willOpen;
+          roleDropdownBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        });
+
+        roleDropdownMenu.addEventListener('click', function (e) {
+          const opt = e.target.closest('.role-option');
+          if (!opt) return;
+          const chosen = opt.dataset.role === 'Driver' ? 'Driver' : 'Commuter';
+          roleDropdownMenu.hidden = true;
+          roleDropdownBtn.setAttribute('aria-expanded', 'false');
+          if (roleSelect && roleSelect.value !== chosen) {
+            roleSelect.value = chosen;
+            roleSelect.dispatchEvent(new Event('change'));
+          }
+        });
+
+        document.addEventListener('click', function (e) {
+          if (roleDropdown && !roleDropdown.contains(e.target)) {
+            roleDropdownMenu.hidden = true;
+            roleDropdownBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && !roleDropdownMenu.hidden) {
+            roleDropdownMenu.hidden = true;
+            roleDropdownBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
       const summaryMeta = document.getElementById('summary-meta');
       const avatar = document.getElementById('profile-avatar');
 
@@ -392,17 +503,34 @@
       const vehicleForm = document.getElementById('vehicle-form');
       const vehicleList = document.getElementById('vehicle-list');
       const vehicleCount = document.getElementById('vehicle-count');
-      const participationBadge = document.getElementById('participation-badge');
       const vehicleType = document.getElementById('vehicle-type');
       const seatingCapacity = document.getElementById('seating-capacity');
       const seatHint = document.getElementById('seat-hint');
       const vehicleStatus = document.getElementById('vehicle-status');
+
+      ['vehicle-model', 'reg-number', 'rc-puc', 'driving-license'].forEach(function (fieldId) {
+        const el = document.getElementById(fieldId);
+        if (!el) return;
+        el.addEventListener('input', function () {
+          const start = el.selectionStart;
+          const end = el.selectionEnd;
+          const upper = el.value.toUpperCase();
+          if (el.value !== upper) {
+            el.value = upper;
+            if (typeof start === 'number' && typeof end === 'number') {
+              el.setSelectionRange(start, end);
+            }
+          }
+          el.setCustomValidity('');
+        });
+      });
 
       const historyListEl = document.getElementById('user-history-list');
       const historyCountBadge = document.getElementById('history-count-badge');
       const historyFilters = document.getElementById('history-filters');
       const clearHistoryBtn = document.getElementById('clear-history-btn');
       let currentHistoryFilter = 'All';
+      let pendingDriverActivation = false;
 
       function getInitials(name) {
         return (
@@ -435,6 +563,7 @@
         if (user.department) {
           deptInput.value = user.department;
         }
+        syncRoleDropdownUI(user.active_role || 'Commuter');
       }
 
       function renderVehicles() {
@@ -466,7 +595,9 @@
               v.seating_capacity +
               (Number(v.seating_capacity) === 1 ? ' Passenger Seat' : ' Passenger Seats') +
               ' \u2022 ' +
-              (v.rc_number || 'Pending Verification');
+              (v.rc_number || 'Pending Verification') +
+              ' \u2022 DL: ' +
+              (v.driving_license || 'Not Provided');
 
             const badges = document.createElement('div');
             badges.className = 'badge-row';
@@ -494,7 +625,62 @@
         }
 
         vehicleCount.textContent = String(vehicles.length);
-        participationBadge.textContent = vehicles.length > 0 ? 'Commuter & Driver' : 'Commuter Only';
+        syncRoleDropdownUI((state.user && state.user.active_role) || 'Commuter');
+      }
+
+      if (roleSelect) {
+        roleSelect.addEventListener('change', async function () {
+          const newRole = roleSelect.value === 'Driver' ? 'Driver' : 'Commuter';
+          const state = Store.load();
+
+          if (newRole === 'Driver' && (!state.user.driver_verified || !Store.hasCompleteVehicle(state))) {
+            pendingDriverActivation = true;
+            state.user.active_role = 'Commuter';
+            Store.save(state);
+            syncRoleDropdownUI('Commuter');
+            window.SahYatraUI.syncRoleNav(document);
+
+            const vehiclesTabBtn = document.querySelector('[data-tab-target="tab-profile-vehicles"]');
+            if (vehiclesTabBtn) {
+              vehiclesTabBtn.click();
+            }
+            vehicleStatus.textContent =
+              'All vehicle & driving license details are mandatory for Driver role. Complete the form below, otherwise your role stays Commuter.';
+            vehicleStatus.classList.add('is-error', 'is-visible');
+
+            await Modal.alert({
+              kicker: 'Driver Verification Required',
+              title: 'Complete Vehicle & License Details',
+              message:
+                'To switch to Driver role for the first time, you must fill in all mandatory vehicle and driving license details. If not completed, your account remains in Commuter role.',
+              confirmText: 'Fill Vehicle Details',
+            });
+            vehicleType.focus();
+            return;
+          }
+
+          pendingDriverActivation = false;
+          state.user.active_role = newRole;
+          Store.save(state);
+          syncRoleDropdownUI(newRole);
+          Store.addHistory(
+            'Account',
+            'Active Role Switched',
+            'Switched active portal role to ' + newRole + '.',
+            newRole
+          );
+          window.SahYatraUI.syncRoleNav(document);
+          refreshHistory();
+
+          profileStatus.textContent =
+            'Switched active role to ' +
+            newRole +
+            '. Navbar now shows ' +
+            (newRole === 'Driver' ? 'Offer Ride' : 'Find Rides') +
+            '.';
+          profileStatus.classList.remove('is-error');
+          profileStatus.classList.add('is-visible');
+        });
       }
 
       profileForm.addEventListener('submit', async function (event) {
@@ -667,16 +853,24 @@
         const modelInput = document.getElementById('vehicle-model');
         const plateInput = document.getElementById('reg-number');
         const rcInput = document.getElementById('rc-puc');
+        const licenseInput = document.getElementById('driving-license');
 
         const model = V.cleanText(modelInput.value);
         const plate = V.cleanText(plateInput.value).toUpperCase();
-        const rcPuc = V.cleanText(rcInput.value) || 'Pending Verification';
+        const rcPuc = V.cleanText(rcInput.value);
+        const licenseNo = V.cleanText(licenseInput.value).toUpperCase();
 
         modelInput.setCustomValidity(
           V.isMeaningfulText(model, 2) ? '' : 'Enter a valid vehicle make and model.'
         );
         plateInput.setCustomValidity(
           V.isValidPlate(plate) ? '' : 'Enter a valid registration plate (e.g., MH12CD5678).'
+        );
+        rcInput.setCustomValidity(
+          V.isMeaningfulText(rcPuc, 3) ? '' : 'Enter your RC Number / PUC status.'
+        );
+        licenseInput.setCustomValidity(
+          V.isValidLicense(licenseNo) ? '' : 'Enter a valid driving license number (8–20 characters).'
         );
         if (!seatsNum || seatsNum < 1 || seatsNum > maxSeats) {
           seatingCapacity.setCustomValidity(
@@ -695,8 +889,19 @@
         }
 
         const state = Store.load();
+        const sameTypeCount = (state.vehicles || []).filter(function (v) {
+          return v.vehicle_type === type;
+        }).length;
+        if (sameTypeCount >= 2) {
+          const typeLabel = type === 'Four-Wheeler' ? 'cars (Four-Wheelers)' : 'Two-Wheelers';
+          vehicleStatus.textContent = 'Limit reached: you can register a maximum of 2 ' + typeLabel + '.';
+          vehicleStatus.classList.add('is-error', 'is-visible');
+          return;
+        }
+
+        const compactPlate = plate.replace(/[\s-]+/g, '');
         const dupPlate = (state.vehicles || []).some(function (v) {
-          return v.registration_number.toUpperCase() === plate;
+          return String(v.registration_number || '').replace(/[\s-]+/g, '').toUpperCase() === compactPlate;
         });
         if (dupPlate) {
           vehicleStatus.textContent = 'A vehicle with registration plate ' + plate + ' already exists.';
@@ -711,7 +916,14 @@
           registration_number: plate,
           seating_capacity: seatsNum,
           rc_number: rcPuc,
+          driving_license: licenseNo,
         });
+        state.user.driver_verified = true;
+        const activatedDriver = pendingDriverActivation;
+        if (activatedDriver) {
+          state.user.active_role = 'Driver';
+          pendingDriverActivation = false;
+        }
         Store.save(state);
         Store.addHistory(
           'Account',
@@ -719,6 +931,18 @@
           'Registered ' + type + ' — ' + model + ' (' + plate + ', ' + seatsNum + ' seats).',
           'Active'
         );
+        if (activatedDriver) {
+          Store.addHistory(
+            'Account',
+            'Active Role Switched',
+            'Driver role activated after completing mandatory vehicle & license details.',
+            'Driver'
+          );
+          if (roleSelect) {
+            syncRoleDropdownUI('Driver');
+          }
+          window.SahYatraUI.syncRoleNav(document);
+        }
 
         renderVehicles();
         refreshHistory();
@@ -769,6 +993,21 @@
       });
 
       const initialState = Store.load();
+      window.SahYatraUI.initTabs(document);
+      if (window.location.hash === '#history-panel') {
+        const histTabBtn = document.querySelector('[data-tab-target="tab-profile-history"]');
+        if (histTabBtn) histTabBtn.click();
+      } else if (
+        window.location.hash === '#vehicles' ||
+        window.location.search.indexOf('requireVehicle=1') !== -1
+      ) {
+        pendingDriverActivation = true;
+        const vehTabBtn = document.querySelector('[data-tab-target="tab-profile-vehicles"]');
+        if (vehTabBtn) vehTabBtn.click();
+        vehicleStatus.textContent =
+          'All vehicle & driving license details are mandatory to activate Driver role. If not filled, your role stays Commuter.';
+        vehicleStatus.classList.add('is-error', 'is-visible');
+      }
       syncSummary(initialState.user);
       renderVehicles();
       refreshHistory();
