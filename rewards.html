@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eco Points &amp; Rewards — SahYatra</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <img src="figma/sahyatra-logo.svg" alt="SahYatra — Employee Carpooling" class="brand-logo" />
+      </a>
+
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a href="index.html#overview">Overview</a>
+        <a href="routes.html">Routes</a>
+        <a href="rides.html">Find Rides</a>
+        <a href="offer-ride.html">Offer Ride</a>
+        <a href="rewards.html" class="is-active">Rewards</a>
+        <a href="register.html">Register</a>
+        <a href="profile.html">Profile</a>
+        <a href="index.html#login" class="nav-cta">Sign Out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Summary Band -->
+    <section class="profile-hero">
+      <div class="container">
+        <div class="profile-summary-card">
+          <div class="profile-identity">
+            <div class="avatar-circle" id="rewards-avatar">NP</div>
+            <div>
+              <p class="hero-kicker">Module 04 &bull; Sustainability &amp; Eco Points</p>
+              <h1>Eco Points &amp; Employee Rewards</h1>
+              <p class="profile-meta" id="rewards-meta">
+                Nisha Pandey (EMP-1024) &bull; Earn points for verified shared commutes and redeem workplace perks.
+              </p>
+              <div class="badge-row">
+                <span class="badge badge-cyan" id="rewards-tier-badge">Gold Commuter</span>
+                <span class="badge badge-dark">Verified Claim IDs</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-stats">
+            <div class="stat-pill">
+              <strong id="rewards-balance">120 pts</strong>
+              <span>Available Balance</span>
+            </div>
+            <div class="stat-pill">
+              <strong id="rewards-redeemed-count">0</strong>
+              <span>Claims Issued</span>
+            </div>
+            <div class="stat-pill">
+              <strong id="rewards-co2">18.4 kg</strong>
+              <span>CO&#8322; Saved</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workspace -->
+    <section class="page-band">
+      <div class="container">
+        <!-- Live Tier Progress Card -->
+        <div class="tier-card">
+          <div class="tier-card-top">
+            <div>
+              <span class="badge badge-cyan" id="tier-pill">Current Tier: Gold</span>
+              <h3 id="tier-headline">80 pts away from Platinum Commuter</h3>
+            </div>
+            <p id="tier-pct-label">60% to Platinum</p>
+          </div>
+          <div class="tier-bar" aria-hidden="true">
+            <div class="tier-bar-fill" id="tier-bar-fill" style="width: 60%;"></div>
+          </div>
+          <div class="tier-steps">
+            <span>Bronze (0+)</span>
+            <span>Silver (50+)</span>
+            <span>Gold (100+)</span>
+            <span>Platinum (200+)</span>
+          </div>
+        </div>
+
+        <div class="sy-tabs" data-sy-tabs="rewards-tabs" role="tablist" aria-label="Rewards Sections">
+          <button type="button" class="sy-tab-btn is-active" data-tab-target="tab-redeem" role="tab" aria-selected="true">
+            Redeem Perks
+          </button>
+          <button type="button" class="sy-tab-btn" data-tab-target="tab-earn" role="tab" aria-selected="false">
+            How to Earn Points
+          </button>
+          <button type="button" class="sy-tab-btn" data-tab-target="tab-rewards-history" role="tab" aria-selected="false">
+            Claims &amp; Points History
+          </button>
+        </div>
+
+        <!-- Tab 1: Redeem Perks -->
+        <div class="sy-tab-panel is-active" id="tab-redeem" data-sy-tab-group="rewards-tabs">
+          <article class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Company Reward Catalog</h2>
+                <p>Redeem Eco Points to generate a unique Claim ID for workplace verification.</p>
+              </div>
+              <span class="badge badge-cyan" id="catalog-balance-badge">120 pts available</span>
+            </div>
+
+            <div class="status-banner" id="reward-status" role="status" aria-live="polite"></div>
+            <div class="reward-grid" id="reward-catalog"></div>
+          </article>
+        </div>
+
+        <!-- Tab 2: How to Earn -->
+        <div class="sy-tab-panel" id="tab-earn" data-sy-tab-group="rewards-tabs" hidden>
+          <article class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Eco Points Earning Rules</h2>
+                <p>Points are automatically credited when rides are confirmed and completed.</p>
+              </div>
+              <span class="badge badge-dark">Policy</span>
+            </div>
+
+            <div class="item-stack">
+              <div class="data-card">
+                <div class="data-card-top">
+                  <div>
+                    <h3>Host a Four-Wheeler Carpool</h3>
+                    <p class="data-meta">Earn +10 Eco Points per confirmed commuter seat upon trip completion.</p>
+                  </div>
+                  <span class="badge badge-cyan">+10 pts / seat</span>
+                </div>
+              </div>
+              <div class="data-card">
+                <div class="data-card-top">
+                  <div>
+                    <h3>Host a Two-Wheeler Ride</h3>
+                    <p class="data-meta">Earn +7 Eco Points when sharing your two-wheeler commute with a colleague.</p>
+                  </div>
+                  <span class="badge badge-cyan">+7 pts / trip</span>
+                </div>
+              </div>
+              <div class="data-card">
+                <div class="data-card-top">
+                  <div>
+                    <h3>Complete a Shared Commute as Rider</h3>
+                    <p class="data-meta">Earn +5 Eco Points for every verified ride taken instead of driving solo.</p>
+                  </div>
+                  <span class="badge badge-soft">+5 pts / ride</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Tab 3: Claims, Verification & History -->
+        <div class="sy-tab-panel" id="tab-rewards-history" data-sy-tab-group="rewards-tabs" hidden>
+          <article class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Verify Reward Claim ID &amp; History</h2>
+                <p>Enter a Claim ID (e.g., CLM-2026-XXXXXX) to verify a reward claim or review past redemptions.</p>
+              </div>
+              <a href="profile.html#history-panel" class="btn btn-sm btn-cyan-soft">Full History</a>
+            </div>
+
+            <form class="verify-box" id="verify-claim-form" action="#" method="post">
+              <input
+                type="text"
+                id="verify-claim-input"
+                placeholder="Enter Claim ID (e.g. CLM-2026-4812AB)"
+                maxlength="30"
+                required
+              />
+              <button type="submit" class="btn btn-sm btn-black">Verify Claim ID</button>
+            </form>
+            <div class="status-banner" id="verify-claim-status" role="status" aria-live="polite"></div>
+
+            <h3 style="margin: 0.75rem 0 0.65rem; font-size: 0.98rem;">Issued Reward Claims</h3>
+            <div class="item-stack" id="redeemed-list" style="margin-bottom: 1.5rem;"></div>
+
+            <h3 style="margin: 0.75rem 0 0.65rem; font-size: 0.98rem;">Rewards Activity Log</h3>
+            <div class="history-list" id="rewards-history-list"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <p><strong>SahYatra</strong> — Employee Route Matching &amp; Carpooling System</p>
+      <p class="footer-meta">Innovator Group (Group 76) &bull; MES IMCC, Pune</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      const Store = window.SahYatraStore;
+      const V = window.SahYatraValidate;
+      const Modal = window.SahYatraModal;
+      window.SahYatraUI.initTabs(document);
+
+      const CATALOG = [
+        {
+          id: 'RW-COFFEE',
+          icon: '☕',
+          title: 'Cafeteria Coffee & Snack Pass',
+          cost: 30,
+          category: 'Dining',
+          desc: 'Redeemable at the campus food court for 1 beverage + snack combo.',
+        },
+        {
+          id: 'RW-PARKING',
+          icon: '🅿️',
+          title: 'Priority Carpool Parking (1 Week)',
+          cost: 60,
+          category: 'Parking',
+          desc: 'Reserved shaded bay near Main Gate B for active carpool hosts.',
+        },
+        {
+          id: 'RW-MERCH',
+          icon: '🌿',
+          title: 'Eco Commuter Steel Tumbler',
+          cost: 100,
+          category: 'Merchandise',
+          desc: 'Insulated SahYatra stainless tumbler distributed via HR desk.',
+        },
+        {
+          id: 'RW-LUNCH',
+          icon: '🍽️',
+          title: 'Team Lunch Credit (₹500)',
+          cost: 150,
+          category: 'Wellness',
+          desc: 'Corporate meal voucher credited to your employee dining wallet.',
+        },
+      ];
+
+      const balanceEl = document.getElementById('rewards-balance');
+      const catalogBadge = document.getElementById('catalog-balance-badge');
+      const redeemedCountEl = document.getElementById('rewards-redeemed-count');
+      const tierBadge = document.getElementById('rewards-tier-badge');
+      const tierPill = document.getElementById('tier-pill');
+      const tierHeadline = document.getElementById('tier-headline');
+      const tierPctLabel = document.getElementById('tier-pct-label');
+      const tierBarFill = document.getElementById('tier-bar-fill');
+      const catalogEl = document.getElementById('reward-catalog');
+      const redeemedListEl = document.getElementById('redeemed-list');
+      const historyListEl = document.getElementById('rewards-history-list');
+      const rewardStatus = document.getElementById('reward-status');
+      const metaEl = document.getElementById('rewards-meta');
+      const avatarEl = document.getElementById('rewards-avatar');
+      const verifyForm = document.getElementById('verify-claim-form');
+      const verifyInput = document.getElementById('verify-claim-input');
+      const verifyStatus = document.getElementById('verify-claim-status');
+
+      function tierForPoints(pts) {
+        if (pts >= 200) return 'Platinum Commuter';
+        if (pts >= 100) return 'Gold Commuter';
+        if (pts >= 50) return 'Silver Commuter';
+        return 'Bronze Commuter';
+      }
+
+      function updateTierBar(pts) {
+        const tierName = tierForPoints(pts);
+        tierBadge.textContent = tierName;
+        tierPill.textContent = 'Current Tier: ' + tierName.replace(' Commuter', '');
+
+        if (pts >= 200) {
+          tierHeadline.textContent = 'Top Tier Unlocked — Platinum Eco Champion!';
+          tierPctLabel.textContent = '100%';
+          tierBarFill.style.width = '100%';
+        } else {
+          const nextTarget = pts >= 100 ? 200 : pts >= 50 ? 100 : 50;
+          const nextName = pts >= 100 ? 'Platinum' : pts >= 50 ? 'Gold' : 'Silver';
+          const pct = Math.min(100, Math.round((pts / nextTarget) * 100));
+          tierHeadline.textContent = (nextTarget - pts) + ' pts away from ' + nextName + ' Commuter';
+          tierPctLabel.textContent = pct + '% to ' + nextName;
+          tierBarFill.style.width = pct + '%';
+        }
+      }
+
+      function renderAll() {
+        const state = Store.load();
+        const user = state.user || {};
+        const pts = Number(user.total_points_balance || 0);
+        const redemptions = state.redemptions || [];
+
+        const initials = String(user.full_name || 'SY')
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map(function (p) { return p.charAt(0).toUpperCase(); })
+          .join('') || 'SY';
+
+        avatarEl.textContent = initials;
+        metaEl.textContent =
+          (user.full_name || 'Employee') +
+          ' (' + (user.employeeId || 'EMP-1024') + ') \u2022 Earn points for verified shared commutes and redeem workplace perks.';
+
+        balanceEl.textContent = pts + ' pts';
+        catalogBadge.textContent = pts + ' pts available';
+        redeemedCountEl.textContent = String(redemptions.length);
+        updateTierBar(pts);
+
+        catalogEl.innerHTML = '';
+        CATALOG.forEach(function (item) {
+          const card = document.createElement('div');
+          card.className = 'reward-card';
+          const canAfford = pts >= item.cost;
+
+          card.innerHTML =
+            '<div>' +
+            '  <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">' +
+            '    <span class="badge badge-soft">' + item.category + '</span>' +
+            '    <span style="font-size:1.25rem;" aria-hidden="true">' + item.icon + '</span>' +
+            '  </div>' +
+            '  <h3>' + item.title + '</h3>' +
+            '  <p>' + item.desc + '</p>' +
+            '</div>' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">' +
+            '  <strong style="font-size:0.95rem;">' + item.cost + ' pts</strong>' +
+            '  <button type="button" class="btn btn-sm ' + (canAfford ? 'btn-cyan' : 'btn-black') + ' redeem-btn" data-reward-id="' + item.id + '"' + (canAfford ? '' : ' disabled') + '>' +
+            (canAfford ? 'Redeem' : 'Need ' + (item.cost - pts) + ' more') +
+            '  </button>' +
+            '</div>';
+
+          catalogEl.appendChild(card);
+        });
+
+        redeemedListEl.innerHTML = '';
+        if (redemptions.length === 0) {
+          redeemedListEl.innerHTML = '<div class="empty-note">No reward claims issued yet. Redeem a perk from the Redeem Perks tab to generate a Claim ID.</div>';
+        } else {
+          redemptions.forEach(function (r) {
+            const claimId = r.claimId || r.id;
+            const when = r.redeemedAt ? new Date(r.redeemedAt).toLocaleString() : 'Just now';
+            const row = document.createElement('div');
+            row.className = 'data-card';
+            row.innerHTML =
+              '<div class="data-card-top">' +
+              '  <div>' +
+              '    <h3>' + r.title + '</h3>' +
+              '    <p class="data-meta">Claim ID: <span class="claim-id-chip">' + claimId + '</span> &bull; Voucher: <strong>' + r.code + '</strong></p>' +
+              '    <p class="data-sub">Cost: ' + r.cost + ' pts &bull; Issued: ' + when + ' &bull; Employee: ' + (r.employeeId || user.employeeId || 'EMP-1024') + '</p>' +
+              '  </div>' +
+              '  <span class="badge badge-cyan">' + (r.status || 'Claimed') + '</span>' +
+              '</div>';
+            redeemedListEl.appendChild(row);
+          });
+        }
+
+        Store.renderHistory(historyListEl, 'Rewards');
+      }
+
+      catalogEl.addEventListener('click', async function (event) {
+        const btn = event.target.closest('.redeem-btn');
+        if (!btn) return;
+        const item = CATALOG.find(function (c) { return c.id === btn.dataset.rewardId; });
+        if (!item) return;
+
+        const state = Store.load();
+        const pts = Number(state.user.total_points_balance || 0);
+        if (pts < item.cost) return;
+
+        const ok = await Modal.confirm({
+          kicker: 'Redeem Eco Points',
+          title: 'Redeem ' + item.title + '?',
+          message: 'This deducts ' + item.cost + ' Eco Points and generates a verifiable Reward Claim ID.',
+          details: ['Current Balance: ' + pts + ' pts', 'Remaining After: ' + (pts - item.cost) + ' pts'],
+          confirmText: 'Confirm & Generate Claim ID',
+        });
+        if (!ok) return;
+
+        const year = new Date().getFullYear();
+        const suffix = Math.random().toString(36).slice(2, 8).toUpperCase();
+        const claimId = 'CLM-' + year + '-' + suffix;
+        const code = 'SY-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+
+        state.user.total_points_balance = pts - item.cost;
+        state.redemptions = state.redemptions || [];
+        state.redemptions.unshift({
+          id: 'RED-' + Date.now(),
+          claimId: claimId,
+          title: item.title,
+          cost: item.cost,
+          code: code,
+          employeeId: state.user.employeeId || 'EMP-1024',
+          status: 'Claimed',
+          redeemedAt: new Date().toISOString(),
+        });
+        Store.save(state);
+        Store.addHistory(
+          'Rewards',
+          'Reward Claimed: ' + item.title,
+          'Claim ID: ' + claimId + ' • Voucher: ' + code + ' • ' + item.cost + ' pts.',
+          'Claimed'
+        );
+
+        renderAll();
+        rewardStatus.textContent = 'Claim ID ' + claimId + ' generated for ' + item.title + ' (Voucher: ' + code + ').';
+        rewardStatus.classList.remove('is-error');
+        rewardStatus.classList.add('is-visible');
+
+        await Modal.alert({
+          kicker: 'Reward Claim Issued',
+          title: item.title,
+          message: 'Save your Claim ID below to verify this reward anytime at the HR / perk desk.',
+          details: [
+            'Claim ID: ' + claimId,
+            'Voucher Code: ' + code,
+            'New Balance: ' + state.user.total_points_balance + ' pts',
+          ],
+        });
+      });
+
+      verifyInput.addEventListener('input', function () {
+        verifyInput.value = verifyInput.value.toUpperCase();
+      });
+
+      verifyForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        const query = V.cleanText(verifyInput.value).toUpperCase();
+        const state = Store.load();
+        const match = (state.redemptions || []).find(function (r) {
+          return String(r.claimId || r.id || '').toUpperCase() === query;
+        });
+
+        if (!match) {
+          verifyStatus.textContent = 'No reward claim found with ID "' + query + '".';
+          verifyStatus.classList.add('is-error', 'is-visible');
+          return;
+        }
+
+        verifyStatus.textContent =
+          'Verified Claim ' +
+          (match.claimId || match.id) +
+          ': ' +
+          match.title +
+          ' (' +
+          match.cost +
+          ' pts, Voucher ' +
+          match.code +
+          ', Employee ' +
+          (match.employeeId || 'EMP-1024') +
+          ').';
+        verifyStatus.classList.remove('is-error');
+        verifyStatus.classList.add('is-visible');
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
