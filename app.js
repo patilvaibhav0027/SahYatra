@@ -358,18 +358,26 @@
     };
   }
 
+  function saveLocalOnly(state) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (err) {
+      // Ignore storage quota errors in private mode
+    }
+  }
+
   function loadState() {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (!raw) {
         const initial = createDefaultState();
-        saveState(initial);
+        saveLocalOnly(initial);
         return initial;
       }
       const parsed = JSON.parse(raw);
       if (!parsed || !parsed.user || !Array.isArray(parsed.rides)) {
         const fallback = createDefaultState();
-        saveState(fallback);
+        saveLocalOnly(fallback);
         return fallback;
       }
       if (!parsed.schemaV2) {
@@ -383,7 +391,7 @@
           }
         });
         parsed.schemaV2 = true;
-        saveState(parsed);
+        saveLocalOnly(parsed);
       }
       return parsed;
     } catch (err) {
